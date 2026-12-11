@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Mapa de Herramientas · AMBAU</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --yellow: #facc15;
+      --yellow-strong: #eab308;
+      --yellow-soft: rgba(250, 204, 21, 0.16);
+      --yellow-glow: rgba(250, 204, 21, 0.55);
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --house: #c2875a;
+      --radius: 14px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ================= SCREENS: LOADING / AUTH / GATE ================= */
+    .center-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at top right, rgba(250, 204, 21, 0.08), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.08), transparent 45%),
+        var(--bg);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--yellow-soft);
+      color: var(--yellow);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .card h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .card p.subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      border: 1px solid;
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .alert-warn {
+      background: rgba(250, 204, 21, 0.14);
+      border-color: rgba(250, 204, 21, 0.45);
+      color: #fef08a;
+    }
+
+    .alert-info {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.93rem;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--yellow);
+      color: #0f172a;
+    }
+    .btn-primary:hover { background: var(--yellow-strong); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #32435c; }
+
+    .btn-google {
+      background: #ffffff;
+      color: #0f172a;
+      width: 100%;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+    .btn-google:hover { background: #f1f5f9; }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+
+    .btn-success {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+    .btn-success:hover { background: rgba(34, 197, 94, 0.3); }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .btn-full { width: 100%; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin: 14px 0;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus {
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.18);
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid var(--border);
+      border-top-color: var(--yellow);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .gate-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 14px;
+    }
+    .gate-pending { background: var(--yellow-soft); border: 1px solid rgba(250, 204, 21, 0.4); }
+    .gate-denied { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    /* ================= MAIN APP LAYOUT ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--yellow);
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .topbar-title h2 {
+      font-size: 1.05rem;
+      line-height: 1.2;
+    }
+    .topbar-title span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .role-admin {
+      background: var(--yellow-soft);
+      color: var(--yellow);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+    }
+    .role-user {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .badge-count {
+      background: var(--red);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .preview-banner {
+      background: rgba(56, 189, 248, 0.18);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.4);
+      color: #e0f2fe;
+      padding: 8px 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .main-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    /* Search bar */
+    .search-bar-wrap {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .search-input-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 1.05rem;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 42px 13px 44px;
+      font-size: 1rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .search-input:focus {
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.16);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+    .search-clear:hover { color: var(--text); }
+
+    .search-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .search-status-highlight {
+      color: var(--yellow);
+      font-weight: 700;
+    }
+
+    /* Two-column workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-header h3 {
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    /* ================= SCHEMATIC MAP SVG ================= */
+    .map-stage {
+      background: #0b1220;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 8px;
+      position: relative;
+    }
+
+    #ambauMap {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .shed-group {
+      cursor: pointer;
+      transition: opacity 0.18s ease;
+    }
+
+    .shed-shape {
+      fill: #182338;
+      stroke: #cbd5e1;
+      stroke-width: 4;
+      rx: 6;
+      ry: 6;
+      transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease, filter 0.2s ease;
+    }
+
+    .shed-group:hover .shed-shape {
+      fill: #243451;
+      stroke: #f8fafc;
+    }
+
+    .shed-group.is-selected .shed-shape {
+      fill: rgba(250, 204, 21, 0.22);
+      stroke: var(--yellow);
+      stroke-width: 6;
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.65));
+    }
+
+    .shed-group.is-match .shed-shape {
+      fill: rgba(250, 204, 21, 0.28);
+      stroke: var(--yellow);
+      stroke-width: 6.5;
+      animation: shedPulse 1.4s ease-in-out infinite;
+    }
+
+    .shed-group.is-dimmed {
+      opacity: 0.42;
+    }
+
+    @keyframes shedPulse {
+      0%, 100% {
+        filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.55));
+      }
+      50% {
+        filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.95));
+      }
+    }
+
+    .shed-label {
+      fill: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    .shed-label-small {
+      fill: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .shed-count-bg {
+      fill: #0f172a;
+      stroke: #475569;
+      stroke-width: 1.5;
+    }
+
+    .shed-group.is-match .shed-count-bg,
+    .shed-group.is-selected .shed-count-bg {
+      fill: var(--yellow);
+      stroke: #854d0e;
+    }
+
+    .shed-count-text {
+      fill: #cbd5e1;
+      font-size: 11px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .shed-group.is-match .shed-count-text,
+    .shed-group.is-selected .shed-count-text {
+      fill: #0f172a;
+    }
+
+    .map-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    /* Quick shed pills under map */
+    .shed-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .shed-chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .shed-chip:hover { color: var(--text); border-color: #64748b; }
+    .shed-chip.active, .shed-chip.match {
+      background: var(--yellow-soft);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    /* ================= TOOL LIST PANEL ================= */
+    .list-header-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tool-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tool-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .tool-item.is-match {
+      background: rgba(250, 204, 21, 0.14);
+      border: 2px solid var(--yellow);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.12);
+    }
+
+    .tool-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tool-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .tool-item.is-match .tool-name {
+      color: #fef08a;
+    }
+
+    mark.hl {
+      background: var(--yellow);
+      color: #0f172a;
+      padding: 0 3px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+
+    .tool-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    .tag-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #cbd5e1;
+    }
+
+    .tag-shed {
+      background: var(--yellow-soft);
+      border-color: rgba(250, 204, 21, 0.4);
+      color: var(--yellow);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .status-ok { color: #86efac; border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.12); }
+    .status-use { color: #fde047; border-color: rgba(250, 204, 21, 0.35); background: rgba(250, 204, 21, 0.12); }
+    .status-rep { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.12); }
+
+    .tool-notes {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .tool-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+    .icon-btn:hover { background: #334155; color: #fff; }
+    .icon-btn.del:hover { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+    .empty-state .emoji {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* ================= MODALS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .modal-lg { max-width: 680px; }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .user-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .user-info strong { display: block; font-size: 0.93rem; }
+    .user-info span { font-size: 0.8rem; color: var(--muted); }
+
+    .user-status-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      text-transform: uppercase;
+    }
+    .st-pending { background: var(--yellow-soft); color: var(--yellow); }
+    .st-approved { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .st-denied { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .st-admin { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--yellow);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      z-index: 200;
+    }
+
+    /* ================= PRINT / PDF VIEW ================= */
+    #printSection { display: none; }
+
+    @media print {
+      body {
+        background: #fff !important;
+        color: #111 !important;
+      }
+      #appRoot, #authScreen, #gateScreen, #loadingScreen, .modal-backdrop, .toast {
+        display: none !important;
+      }
+      #printSection {
+        display: block !important;
+        padding: 12mm;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      .print-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #111;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+      }
+      .print-map-box {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 8px;
+        margin-bottom: 16px;
+        background: #f8fafc;
+      }
+      .print-map-box svg {
+        width: 100%;
+        height: auto;
+        max-height: 260px;
+      }
+      .print-shed-block {
+        margin-bottom: 14px;
+        page-break-inside: avoid;
+      }
+      .print-shed-title {
+        background: #fef08a;
+        border-left: 4px solid #ca8a04;
+        padding: 5px 10px;
+        font-weight: 700;
+        font-size: 13px;
+        margin-bottom: 6px;
+      }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11.5px;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #cbd5e1;
+        padding: 5px 8px;
+        text-align: left;
+      }
+      .print-table th {
+        background: #f1f5f9;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 1. LOADING SCREEN ================= -->
+  <section id="loadingScreen" class="center-screen">
+    <div class="card" style="text-align:center;">
+      <div class="spinner"></div>
+      <h1 style="font-size:1.15rem;">Conectando con AMBAU…</h1>
+      <p class="subtitle" style="margin-bottom:0;">Verificando sesión y permisos.</p>
+    </div>
+  </section>
+
+  <!-- ================= 2. AUTH SCREEN ================= -->
+  <section id="authScreen" class="center-screen hidden">
+    <div class="card">
+      <div class="brand-badge">🛠️ AMBAU · Inventario de Campo</div>
+      <h1>Mapa de Herramientas</h1>
+      <p class="subtitle">Iniciá sesión para consultar dónde está cada herramienta en los galpones.</p>
+
+      <div id="configWarning" class="alert-box alert-warn hidden">
+        <strong>Falta pegar tus claves de Firebase:</strong> abrí <code>index.html</code> en VS Code y reemplazá el bloque <code>firebaseConfig</code> al principio del <code>&lt;script&gt;</code>.
+      </div>
+
+      <div id="authError" class="alert-box alert-error hidden"></div>
+
+      <button id="btnGoogleLogin" class="btn btn-google" type="button">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+        </svg>
+        Continuar con Google
+      </button>
+
+      <div class="divider">o con correo y contraseña</div>
+
+      <div class="tabs">
+        <button id="tabLogin" class="tab-btn active" type="button">Iniciar sesión</button>
+        <button id="tabRegister" class="tab-btn" type="button">Crear cuenta</button>
+      </div>
+
+      <form id="authForm">
+        <div id="registerNameWrap" class="form-group hidden">
+          <label for="authName">Nombre y apellido</label>
+          <input id="authName" class="input" type="text" placeholder="Ej: Juan Pérez" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label for="authEmail">Correo electrónico</label>
+          <input id="authEmail" class="input" type="email" placeholder="nombre@correo.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="authPass">Contraseña</label>
+          <input id="authPass" class="input" type="password" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="current-password" />
+        </div>
+        <button id="btnAuthSubmit" class="btn btn-primary btn-full" type="submit">Entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= 3. PENDING / DENIED GATE SCREEN ================= -->
+  <section id="gateScreen" class="center-screen hidden">
+    <div class="card">
+      <div id="gateIcon" class="gate-icon gate-pending">⏳</div>
+      <h1 id="gateTitle">Cuenta pendiente de aceptación</h1>
+      <p id="gateMessage" class="subtitle">
+        Tu solicitud ya quedó registrada. Apenas el administrador de AMBAU apruebe tu cuenta, esta pantalla se desbloqueará automáticamente.
+      </p>
+      <div class="alert-box alert-info" style="font-size:0.84rem;">
+        Sesión iniciada como: <strong id="gateUserEmail">-</strong>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="btnRefreshGate" class="btn btn-secondary" style="flex:1;" type="button">🔄 Verificar estado</button>
+        <button id="btnGateLogout" class="btn btn-danger" style="flex:1;" type="button">Cerrar sesión</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. MAIN APPLICATION ================= -->
+  <div id="appRoot" class="hidden">
+    <div id="previewBanner" class="preview-banner hidden">
+      <span>👁️ Estás viendo la app en <strong>modo solo lectura</strong> (exactamente como la ven los usuarios aprobados).</span>
+      <button id="btnExitPreview" class="btn btn-primary btn-sm" type="button">Volver a modo Admin</button>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <div class="logo-dot">A</div>
+          <div class="topbar-title">
+            <h2>Mapa de Herramientas · AMBAU</h2>
+            <span id="topbarUserLabel">Conectado</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="roleBadge" class="role-pill role-user">Solo lectura</span>
+
+          <!-- Admin-only controls -->
+          <button id="btnAddToolTop" class="btn btn-primary btn-sm admin-only hidden" type="button">
+            ＋ Agregar herramienta
+          </button>
+          <button id="btnUsersModal" class="btn btn-secondary btn-sm admin-only hidden" type="button">
+            👥 Usuarios <span id="pendingBadge" class="badge-count hidden">0</span>
+          </button>
+          <button id="btnShedsModal" class="btn btn-secondary btn-sm admin-only hidden" type="button">
+            🏷️ Galpones
+          </button>
+          <button id="btnTogglePreview" class="btn btn-secondary btn-sm admin-only hidden" type="button" title="Probar vista de usuario común">
+            👁️ Vista usuario
+          </button>
+          <button id="btnDataModal" class="btn btn-secondary btn-sm admin-only hidden" type="button" title="Importar o exportar CSV">
+            📥 CSV
+          </button>
+
+          <!-- Everyone approved -->
+          <button id="btnPrintPdf" class="btn btn-secondary btn-sm" type="button">
+            📄 PDF
+          </button>
+          <button id="btnLogout" class="btn btn-danger btn-sm" type="button">
+            Salir
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Search bar -->
+      <div class="search-bar-wrap">
+        <div class="search-input-box">
+          <span class="search-icon">🔍</span>
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="Buscar herramienta, elemento o palabra clave (ej: llave, taladro, cinta, dron)…"
+            autocomplete="off"
+          />
+          <button id="btnClearSearch" class="search-clear hidden" type="button" aria-label="Limpiar búsqueda">✕</button>
+        </div>
+        <button id="btnShowAllTools" class="btn btn-secondary" type="button">
+          📋 Ver listado general (<span id="totalToolsCount">0</span>)
+        </button>
+      </div>
+
+      <div id="searchStatusBar" class="search-status-bar">
+        <span id="searchStatusText">Tocá un galpón en el esquema o buscá una herramienta en la lupa.</span>
+        <span id="syncIndicator" style="color:#86efac;">● En línea (sincronizado)</span>
+      </div>
+
+      <!-- Workspace: Map + Tool list -->
+      <div class="workspace">
+        <!-- MAP PANEL -->
+        <section class="panel">
+          <div class="panel-header">
+            <h3>🗺️ Esquema de galpones</h3>
+            <span style="font-size:0.78rem; color:var(--muted);">Versión 1 · Croquis interactivo</span>
+          </div>
+          <div class="panel-body">
+            <div class="map-stage">
+              <svg id="ambauMap" viewBox="0 0 960 580" role="img" aria-label="Esquema interactivo de galpones de AMBAU">
+                <defs>
+                  <pattern id="gridPattern" width="32" height="32" patternUnits="userSpaceOnUse">
+                    <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1"/>
+                  </pattern>
+                </defs>
+
+                <!-- Background grid -->
+                <rect x="0" y="0" width="960" height="580" fill="url(#gridPattern)" rx="10" />
+
+                <!-- Reference: CASA (Pentágono) -->
+                <g id="ref-casa" pointer-events="none">
+                  <polygon
+                    points="770,76 902,166 852,306 688,306 638,166"
+                    fill="rgba(194, 135, 90, 0.14)"
+                    stroke="#c2875a"
+                    stroke-width="4"
+                    stroke-linejoin="round"
+                  />
+                  <text x="770" y="196" fill="#e6b893" font-size="18" font-weight="800" text-anchor="middle">CASA</text>
+                  <text x="770" y="218" fill="#94a3b8" font-size="11" text-anchor="middle">(Referencia)</text>
+                </g>
+
+                <!-- Reference: AGUA (Círculo azul) -->
+                <g id="ref-agua" pointer-events="none">
+                  <circle
+                    cx="892"
+                    cy="362"
+                    r="28"
+                    fill="rgba(56, 189, 248, 0.16)"
+                    stroke="#38bdf8"
+                    stroke-width="4"
+                  />
+                  <text x="892" y="367" fill="#7dd3fc" font-size="18" text-anchor="middle">💧</text>
+                  <text x="892" y="408" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle">Agua</text>
+                </g>
+
+                <!-- SHED 1: Galpón abierto (al lado de la casa) -->
+                <g class="shed-group" data-shed="galpon_abierto" tabindex="0">
+                  <rect class="shed-shape" x="506" y="140" width="102" height="156" />
+                  <text class="shed-label" x="557" y="205" data-label-line1="galpon_abierto">Galpón</text>
+                  <text class="shed-label" x="557" y="223" data-label-line2="galpon_abierto">abierto</text>
+                  <circle class="shed-count-bg" cx="594" cy="156" r="14" />
+                  <text class="shed-count-text" x="594" y="156" data-count="galpon_abierto">0</text>
+                </g>
+
+                <!-- SHED 2: Galpón del dron (y de las ratas) (grande al lado del abierto) -->
+                <g class="shed-group" data-shed="galpon_dron" tabindex="0">
+                  <rect class="shed-shape" x="282" y="140" width="200" height="156" />
+                  <text class="shed-label" x="382" y="204" data-label-line1="galpon_dron">Galpón del dron</text>
+                  <text class="shed-label" x="382" y="224" data-label-line2="galpon_dron">(y de las ratas)</text>
+                  <circle class="shed-count-bg" cx="466" cy="156" r="14" />
+                  <text class="shed-count-text" x="466" y="156" data-count="galpon_dron">0</text>
+                </g>
+
+                <!-- SHED 3: Galpón de las ratas 1 (arriba izq) -->
+                <g class="shed-group" data-shed="ratas_1" tabindex="0">
+                  <rect class="shed-shape" x="150" y="106" width="76" height="66" />
+                  <text class="shed-label" x="188" y="144">Ratas 1</text>
+                  <text class="shed-label-small" x="140" y="143" text-anchor="end" data-side-label="ratas_1">Galpón de las ratas 1</text>
+                  <circle class="shed-count-bg" cx="216" cy="118" r="12" />
+                  <text class="shed-count-text" x="216" y="118" data-count="ratas_1">0</text>
+                </g>
+
+                <!-- SHED 4: Galpón de las ratas 2 (medio izq) -->
+                <g class="shed-group" data-shed="ratas_2" tabindex="0">
+                  <rect class="shed-shape" x="150" y="190" width="76" height="66" />
+                  <text class="shed-label" x="188" y="228">Ratas 2</text>
+                  <text class="shed-label-small" x="140" y="227" text-anchor="end" data-side-label="ratas_2">Galpón de las ratas 2</text>
+                  <circle class="shed-count-bg" cx="216" cy="202" r="12" />
+                  <text class="shed-count-text" x="216" y="202" data-count="ratas_2">0</text>
+                </g>
+
+                <!-- SHED 5: Galpón de las ratas 3 (abajo de los 3 izq) -->
+                <g class="shed-group" data-shed="ratas_3" tabindex="0">
+                  <rect class="shed-shape" x="150" y="274" width="76" height="66" />
+                  <text class="shed-label" x="188" y="312">Ratas 3</text>
+                  <text class="shed-label-small" x="140" y="311" text-anchor="end" data-side-label="ratas_3">Galpón de las ratas 3</text>
+                  <circle class="shed-count-bg" cx="216" cy="286" r="12" />
+                  <text class="shed-count-text" x="216" y="286" data-count="ratas_3">0</text>
+                </g>
+
+                <!-- SHED 6: Container (abajo de todo) -->
+                <g class="shed-group" data-shed="container" tabindex="0">
+                  <rect class="shed-shape" x="158" y="408" width="66" height="136" />
+                  <text class="shed-label" x="191" y="480" transform="rotate(-90 191 480)" data-label-line1="container">Container</text>
+                  <text class="shed-label-small" x="236" y="480" text-anchor="start" data-side-label="container">Container</text>
+                  <circle class="shed-count-bg" cx="214" cy="422" r="12" />
+                  <text class="shed-count-text" x="214" y="422" data-count="container">0</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="map-legend">
+              <span class="legend-item">
+                <span class="legend-swatch" style="background:rgba(250,204,21,0.28); border:2px solid #facc15;"></span>
+                Seleccionado / Coincidencia
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch" style="background:rgba(194,135,90,0.2); border:2px solid #c2875a;"></span>
+                Casa
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch" style="background:rgba(56,189,248,0.2); border:2px solid #38bdf8; border-radius:50%;"></span>
+                Punto de agua
+              </span>
+            </div>
+
+            <div id="shedChips" class="shed-chips"></div>
+          </div>
+        </section>
+
+        <!-- LIST PANEL -->
+        <section class="panel" id="listPanel">
+          <div class="panel-header">
+            <div>
+              <h3 id="listPanelTitle">📦 Seleccioná un galpón</h3>
+              <div id="listPanelSub" class="list-header-sub">Tocá cualquier galpón en el mapa para ver sus herramientas.</div>
+            </div>
+            <button id="btnAddInCurrentShed" class="btn btn-primary btn-sm admin-only hidden" type="button">
+              ＋ Agregar acá
+            </button>
+          </div>
+          <div class="panel-body">
+            <div id="toolListContainer" class="tool-list"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MODAL: ADD / EDIT TOOL (ADMIN) ================= -->
+  <div id="toolModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="toolModalTitle">Agregar herramienta</h3>
+        <button class="icon-btn" type="button" data-close-modal="toolModalBackdrop">✕</button>
+      </div>
+      <form id="toolForm">
+        <div class="modal-body">
+          <input type="hidden" id="toolEditId" />
+
+          <div class="form-group">
+            <label for="toolName">Nombre de la herramienta / elemento *</label>
+            <input id="toolName" class="input" type="text" placeholder="Ej: Llave francesa 12&quot;, Taladro, Cinta métrica…" required />
+          </div>
+
+          <div class="form-group">
+            <label for="toolShed">Galpón donde está ubicada *</label>
+            <select id="toolShed" class="input" required></select>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="toolQty">Cantidad (opcional)</label>
+              <input id="toolQty" class="input" type="number" min="1" value="1" />
+            </div>
+            <div class="form-group">
+              <label for="toolStatus">Estado (opcional)</label>
+              <select id="toolStatus" class="input">
+                <option value="disponible">Disponible</option>
+                <option value="en_uso">En uso / Prestada</option>
+                <option value="reparacion">En reparación / Faltante</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="toolSynonyms">Sinónimos / palabras clave para el buscador (opcional)</label>
+            <input id="toolSynonyms" class="input" type="text" placeholder="Ej: ajustable, llave, inglesa (separadas por coma)" />
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="toolNotes">Referencia rápida o nota (opcional)</label>
+            <textarea id="toolNotes" class="input" rows="2" placeholder="Ej: Caja roja arriba de la mesa / Estante derecho"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-close-modal="toolModalBackdrop">Cancelar</button>
+          <button id="btnSaveTool" class="btn btn-primary" type="submit">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: QUICK MOVE TOOL (ADMIN) ================= -->
+  <div id="moveModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>🚚 Mover de galpón</h3>
+        <button class="icon-btn" type="button" data-close-modal="moveModalBackdrop">✕</button>
+      </div>
+      <form id="moveForm">
+        <div class="modal-body">
+          <input type="hidden" id="moveToolId" />
+          <p style="font-size:0.9rem; color:var(--muted); margin-bottom:12px;">
+            Vas a mover: <strong id="moveToolName" style="color:var(--yellow);"></strong>
+          </p>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="moveTargetShed">Nuevo galpón de destino</label>
+            <select id="moveTargetShed" class="input" required></select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-close-modal="moveModalBackdrop">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Mover herramienta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: USERS MANAGEMENT (ADMIN) ================= -->
+  <div id="usersModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>👥 Control de accesos y solicitudes</h3>
+        <button class="icon-btn" type="button" data-close-modal="usersModalBackdrop">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
+          Solo las cuentas en estado <strong>Aprobado</strong> pueden ver el mapa y las herramientas (en modo solo lectura). Las cuentas pendientes o denegadas quedan bloqueadas desde el servidor.
+        </p>
+        <div id="usersListContainer"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-close-modal="usersModalBackdrop">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SHEDS CONFIG (ADMIN) ================= -->
+  <div id="shedsModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>🏷️ Nombres y notas de los galpones</h3>
+        <button class="icon-btn" type="button" data-close-modal="shedsModalBackdrop">✕</button>
+      </div>
+      <form id="shedsForm">
+        <div class="modal-body">
+          <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">
+            Podés editar el nombre o agregar una nota breve (ej: candado, referencia) para cada sector.
+          </p>
+          <div id="shedsConfigFields"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-close-modal="shedsModalBackdrop">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CSV IMPORT / EXPORT (ADMIN) ================= -->
+  <div id="dataModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📥 Respaldo y carga masiva (CSV)</h3>
+        <button class="icon-btn" type="button" data-close-modal="dataModalBackdrop">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
+          Podés descargar todo el inventario actual para abrir en Excel/Google Sheets, o subir un archivo CSV para cargar varias herramientas juntas.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button id="btnExportCsv" class="btn btn-primary btn-full" type="button">⬇️ Descargar inventario en CSV</button>
+          <div class="divider">o importar desde CSV</div>
+          <p style="font-size:0.78rem; color:var(--muted);">
+            Columnas esperadas: <code>nombre,galpon,cantidad,estado,sinonimos,notas</code><br/>
+            IDs de galpón válidos: <code>galpon_abierto</code>, <code>galpon_dron</code>, <code>ratas_1</code>, <code>ratas_2</code>, <code>ratas_3</code>, <code>container</code> (o el nombre exacto del galpón).
+          </p>
+          <input id="csvFileInput" class="input" type="file" accept=".csv,text/csv" />
+          <button id="btnImportCsv" class="btn btn-secondary btn-full" type="button">⬆️ Importar herramientas del CSV</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-close-modal="dataModalBackdrop">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PRINT / PDF SECTION ================= -->
+  <section id="printSection"></section>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ================= FIREBASE & APP LOGIC ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      serverTimestamp,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 1) CONFIGURACIÓN: PEGÁ ACÁ TU BLOQUE firebaseConfig DE FIREBASE CONSOLE
+    // =========================================================================
+    const ADMIN_EMAIL = "sebarbaez01@gmail.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBy0Ys9WF4Q7OpkiuH9BJWFv0DXf5M7udk",
+      authDomain: "mapa-ambau.firebaseapp.com",
+      projectId: "mapa-ambau",
+      storageBucket: "mapa-ambau.firebasestorage.app",
+      messagingSenderId: "410018612397",
+      appId: "1:410018612397:web:ffe7aa0fd1b1964abb3224"
+    };
+
+    // =========================================================================
+
+    const DEFAULT_SHEDS = [
+      { id: "galpon_abierto", name: "Galpón abierto", shortLine1: "Galpón", shortLine2: "abierto", note: "Al lado de la casa" },
+      { id: "galpon_dron", name: "Galpón del dron (y de las ratas)", shortLine1: "Galpón del dron", shortLine2: "(y de las ratas)", note: "Galpón grande central" },
+      { id: "ratas_1", name: "Galpón de las ratas 1", shortLine1: "Ratas 1", shortLine2: "", note: "Primero de arriba a abajo" },
+      { id: "ratas_2", name: "Galpón de las ratas 2", shortLine1: "Ratas 2", shortLine2: "", note: "Segundo de arriba a abajo" },
+      { id: "ratas_3", name: "Galpón de las ratas 3", shortLine1: "Ratas 3", shortLine2: "", note: "Tercero de arriba a abajo" },
+      { id: "container", name: "Container", shortLine1: "Container", shortLine2: "", note: "Sector inferior" }
+    ];
+
+    const STATUS_LABELS = {
+      disponible: { label: "Disponible", cls: "status-ok" },
+      en_uso: { label: "En uso", cls: "status-use" },
+      reparacion: { label: "En reparación", cls: "status-rep" }
+    };
+
+    // App State
+    const state = {
+      user: null,
+      isRealAdmin: false,
+      previewAsUser: false,
+      authMode: "login", // login | register
+      sheds: structuredClone(DEFAULT_SHEDS),
+      tools: [],
+      users: [],
+      selectedShedId: null, // null = none selected or "ALL"
+      showAllMode: false,
+      searchQuery: "",
+      unsubUserDoc: null,
+      unsubTools: null,
+      unsubSheds: null,
+      unsubAllUsers: null
+    };
+
+    const canEdit = () => state.isRealAdmin && !state.previewAsUser;
+
+    // DOM refs
+    const $ = (id) => document.getElementById(id);
+    const screens = {
+      loading: $("loadingScreen"),
+      auth: $("authScreen"),
+      gate: $("gateScreen"),
+      app: $("appRoot")
+    };
+
+    function showScreen(name) {
+      Object.entries(screens).forEach(([k, el]) => el.classList.toggle("hidden", k !== name));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function highlightText(text, queryStr) {
+      const safe = escapeHtml(text);
+      const q = normalizeText(queryStr);
+      if (!q) return safe;
+      // Match accent-insensitively by walking characters
+      const raw = String(text || "");
+      const normRaw = normalizeText(raw);
+      const idx = normRaw.indexOf(q);
+      if (idx === -1) return safe;
+      // Simple safe highlight preserving original accents
+      const before = escapeHtml(raw.slice(0, idx));
+      const match = escapeHtml(raw.slice(idx, idx + q.length));
+      const after = escapeHtml(raw.slice(idx + q.length));
+      return `${before}<mark class="hl">${match}</mark>${after}`;
+    }
+
+    function getShedById(id) {
+      return state.sheds.find((s) => s.id === id) || { id, name: id, note: "" };
+    }
+
+    function clearSubscriptions() {
+      [state.unsubUserDoc, state.unsubTools, state.unsubSheds, state.unsubAllUsers].forEach((u) => {
+        if (typeof u === "function") u();
+      });
+      state.unsubUserDoc = null;
+      state.unsubTools = null;
+      state.unsubSheds = null;
+      state.unsubAllUsers = null;
+    }
+
+    // Check Firebase Config placeholder
+    const isConfigMissing =
+      !firebaseConfig.apiKey ||
+      firebaseConfig.apiKey.includes("PEGA_TU_") ||
+      !firebaseConfig.projectId ||
+      firebaseConfig.projectId.includes("PEGA_TU_");
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let googleProvider = null;
+
+    if (isConfigMissing) {
+      showScreen("auth");
+      $("configWarning").classList.remove("hidden");
+      $("btnGoogleLogin").disabled = true;
+      $("btnAuthSubmit").disabled = true;
+    } else {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      googleProvider = new GoogleAuthProvider();
+      initAuthListener();
+    }
+
+    // ================= AUTH UI EVENTS =================
+    function setAuthError(msg) {
+      const box = $("authError");
+      if (!msg) {
+        box.classList.add("hidden");
+        box.textContent = "";
+      } else {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+    }
+
+    function friendlyAuthError(err) {
+      const code = err?.code || "";
+      if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
+        return "Correo o contraseña incorrectos.";
+      }
+      if (code.includes("email-already-in-use")) {
+        return "Ese correo ya está registrado. Probá iniciar sesión.";
+      }
+      if (code.includes("weak-password")) {
+        return "La contraseña debe tener al menos 6 caracteres.";
+      }
+      if (code.includes("unauthorized-domain")) {
+        return "Dominio no autorizado en Firebase. Agregá tu dominio de GitHub Pages en Authentication → Settings → Dominios autorizados.";
+      }
+      if (code.includes("popup-closed-by-user")) {
+        return "Se cerró la ventana de Google antes de completar el ingreso.";
+      }
+      if (code.includes("api-key-not-valid")) {
+        return "La apiKey de Firebase no es válida. Revisá firebaseConfig en index.html.";
+      }
+      return `Error de acceso (${code || err?.message || "desconocido"})`;
+    }
+
+    $("tabLogin").addEventListener("click", () => {
+      state.authMode = "login";
+      $("tabLogin").classList.add("active");
+      $("tabRegister").classList.remove("active");
+      $("registerNameWrap").classList.add("hidden");
+      $("btnAuthSubmit").textContent = "Entrar";
+      setAuthError("");
+    });
+
+    $("tabRegister").addEventListener("click", () => {
+      state.authMode = "register";
+      $("tabRegister").classList.add("active");
+      $("tabLogin").classList.remove("active");
+      $("registerNameWrap").classList.remove("hidden");
+      $("btnAuthSubmit").textContent = "Solicitar acceso";
+      setAuthError("");
+    });
+
+    $("btnGoogleLogin").addEventListener("click", async () => {
+      if (!auth) return;
+      setAuthError("");
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        setAuthError(friendlyAuthError(err));
+      }
+    });
+
+    $("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!auth) return;
+      setAuthError("");
+      const email = $("authEmail").value.trim().toLowerCase();
+      const pass = $("authPass").value;
+      const name = $("authName").value.trim();
+
+      $("btnAuthSubmit").disabled = true;
+      try {
+        if (state.authMode === "register") {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          if (name) {
+            await updateProfile(cred.user, { displayName: name });
+          }
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+      } catch (err) {
+        setAuthError(friendlyAuthError(err));
+      } finally {
+        $("btnAuthSubmit").disabled = false;
+      }
+    });
+
+    async function handleLogout() {
+      clearSubscriptions();
+      state.user = null;
+      state.isRealAdmin = false;
+      state.previewAsUser = false;
+      state.tools = [];
+      state.users = [];
+      state.selectedShedId = null;
+      state.searchQuery = "";
+      $("searchInput").value = "";
+      if (auth) await signOut(auth);
+      showScreen("auth");
+    }
+
+    $("btnLogout").addEventListener("click", handleLogout);
+    $("btnGateLogout").addEventListener("click", handleLogout);
+    $("btnRefreshGate").addEventListener("click", () => {
+      showToast("Verificando estado en el servidor…");
+      if (state.user) checkUserAccess(state.user);
+    });
+
+    // ================= AUTH & FIRESTORE GATE =================
+    function initAuthListener() {
+      onAuthStateChanged(auth, async (user) => {
+        clearSubscriptions();
+        if (!user) {
+          state.user = null;
+          state.isRealAdmin = false;
+          showScreen("auth");
+          return;
+        }
+        state.user = user;
+        showScreen("loading");
+        await checkUserAccess(user);
+      });
+    }
+
+    async function checkUserAccess(user) {
+      const email = (user.email || "").toLowerCase();
+      const isAdmin = email === ADMIN_EMAIL.toLowerCase();
+      state.isRealAdmin = isAdmin;
+
+      const userRef = doc(db, "users", user.uid);
+
+      try {
+        const snap = await getDoc(userRef);
+
+        if (isAdmin) {
+          // Ensure admin doc exists & stays approved
+          if (!snap.exists() || snap.data().status !== "approved" || snap.data().role !== "admin") {
+            await setDoc(userRef, {
+              email,
+              displayName: user.displayName || "Sebastián Báez (Admin)",
+              status: "approved",
+              role: "admin",
+              updatedAt: serverTimestamp(),
+              createdAt: snap.exists() ? snap.data().createdAt || serverTimestamp() : serverTimestamp()
+            }, { merge: true });
+          }
+          enterApp();
+          return;
+        }
+
+        // Non-admin user: create pending record on first sign-in
+        if (!snap.exists()) {
+          await setDoc(userRef, {
+            email,
+            displayName: user.displayName || email.split("@")[0],
+            status: "pending",
+            role: "user",
+            createdAt: serverTimestamp()
+          });
+        }
+
+        // Listen live to status changes so approval unlocks immediately or revocation kicks out immediately
+        state.unsubUserDoc = onSnapshot(userRef, (docSnap) => {
+          const data = docSnap.data();
+          const status = data?.status || "pending";
+
+          if (status === "approved") {
+            if (screens.app.classList.contains("hidden")) {
+              enterApp();
+            }
+          } else {
+            // Stop data listeners if revoked
+            if (typeof state.unsubTools === "function") { state.unsubTools(); state.unsubTools = null; }
+            if (typeof state.unsubSheds === "function") { state.unsubSheds(); state.unsubSheds = null; }
+            showGate(status, email);
+          }
+        }, (err) => {
+          console.error(err);
+          showGate("pending", email);
+        });
+      } catch (err) {
+        console.error("Error verificando usuario:", err);
+        setAuthError("No se pudo conectar con Firestore. Verificá que las Reglas estén publicadas correctamente con tu correo.");
+        showScreen("auth");
+      }
+    }
+
+    function showGate(status, email) {
+      $("gateUserEmail").textContent = email;
+      const icon = $("gateIcon");
+      const title = $("gateTitle");
+      const msg = $("gateMessage");
+
+      if (status === "denied") {
+        icon.textContent = "🚫";
+        icon.className = "gate-icon gate-denied";
+        title.textContent = "Acceso denegado";
+        msg.textContent = "El administrador no habilitó esta cuenta para acceder al mapa de herramientas de AMBAU. Si creés que es un error, avisanos.";
+      } else {
+        icon.textContent = "⏳";
+        icon.className = "gate-icon gate-pending";
+        title.textContent = "Cuenta pendiente de aceptación";
+        msg.textContent = "Tu registro fue recibido. Quedás en espera hasta que el administrador apruebe tu cuenta; en cuanto te acepte, esta pantalla se abrirá sola.";
+      }
+      showScreen("gate");
+    }
+
+    // ================= ENTER APP & REALTIME LISTENERS =================
+    function enterApp() {
+      showScreen("app");
+      updateRoleUI();
+      subscribeData();
+      renderAll();
+    }
+
+    function updateRoleUI() {
+      const email = state.user?.email || "";
+      const name = state.user?.displayName || email;
+      $("topbarUserLabel").textContent = name;
+
+      const editable = canEdit();
+      document.querySelectorAll(".admin-only").forEach((el) => {
+        el.classList.toggle("hidden", !editable);
+      });
+
+      $("previewBanner").classList.toggle("hidden", !(state.isRealAdmin && state.previewAsUser));
+
+      const badge = $("roleBadge");
+      if (editable) {
+        badge.textContent = "⚡ Administrador";
+        badge.className = "role-pill role-admin";
+      } else {
+        badge.textContent = "👁️ Solo lectura";
+        badge.className = "role-pill role-user";
+      }
+    }
+
+    function subscribeData() {
+      // 1. Sheds custom names/notes
+      if (state.unsubSheds) state.unsubSheds();
+      state.unsubSheds = onSnapshot(doc(db, "app_data", "sheds"), (snap) => {
+        if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
+          const savedMap = new Map(snap.data().list.map((s) => [s.id, s]));
+          state.sheds = DEFAULT_SHEDS.map((def) => ({
+            ...def,
+            ...(savedMap.get(def.id) || {})
+          }));
+        } else {
+          state.sheds = structuredClone(DEFAULT_SHEDS);
+        }
+        syncShedLabelsOnSvg();
+        renderAll();
+      });
+
+      // 2. Tools collection (starts empty!)
+      if (state.unsubTools) state.unsubTools();
+      const toolsQuery = query(collection(db, "tools"), orderBy("name"));
+      state.unsubTools = onSnapshot(toolsQuery, (snapshot) => {
+        state.tools = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, (err) => {
+        console.error("Error leyendo tools:", err);
+      });
+
+      // 3. Users list (Admin ONLY)
+      if (state.isRealAdmin) {
+        if (state.unsubAllUsers) state.unsubAllUsers();
+        state.unsubAllUsers = onSnapshot(collection(db, "users"), (snapshot) => {
+          state.users = snapshot.docs.map((d) => ({ uid: d.id, ...d.data() }));
+          const pendingCount = state.users.filter((u) => u.status === "pending").length;
+          const badge = $("pendingBadge");
+          badge.textContent = pendingCount;
+          badge.classList.toggle("hidden", pendingCount === 0);
+          if (!$("usersModalBackdrop").classList.contains("hidden")) {
+            renderUsersModal();
+          }
+        });
+      }
+    }
+
+    // ================= SEARCH & FILTERING LOGIC =================
+    function toolMatchesQuery(tool, normQ) {
+      if (!normQ) return false;
+      const shed = getShedById(tool.shedId);
+      const haystack = normalizeText(
+        `${tool.name || ""} ${tool.synonyms || ""} ${tool.notes || ""} ${shed.name || ""}`
+      );
+      // Match all words typed in the search box
+      const terms = normQ.split(/\s+/).filter(Boolean);
+      return terms.every((term) => haystack.includes(term));
+    }
+
+    function getSearchEvaluation() {
+      const normQ = normalizeText(state.searchQuery);
+      if (!normQ) {
+        return { active: false, matchingTools: [], matchingShedIds: new Set() };
+      }
+      const matchingTools = state.tools.filter((t) => toolMatchesQuery(t, normQ));
+      const matchingShedIds = new Set(matchingTools.map((t) => t.shedId));
+      // Also highlight shed if user typed the shed's own name
+      state.sheds.forEach((s) => {
+        if (normalizeText(s.name).includes(normQ)) {
+          matchingShedIds.add(s.id);
+        }
+      });
+      return { active: true, matchingTools, matchingShedIds };
+    }
+
+    // ================= RENDER MAP & TOOL LIST =================
+    function syncShedLabelsOnSvg() {
+      state.sheds.forEach((s) => {
+        const sideEl = document.querySelector(`[data-side-label="${s.id}"]`);
+        if (sideEl) sideEl.textContent = s.name;
+
+        const l1 = document.querySelector(`[data-label-line1="${s.id}"]`);
+        const l2 = document.querySelector(`[data-label-line2="${s.id}"]`);
+        if (s.id === "galpon_abierto" || s.id === "galpon_dron") {
+          const words = s.name.split(" ");
+          const mid = Math.ceil(words.length / 2);
+          if (l1) l1.textContent = words.slice(0, mid).join(" ");
+          if (l2) l2.textContent = words.slice(mid).join(" ");
+        } else if (s.id === "container" && l1) {
+          l1.textContent = s.name;
+        }
+      });
+    }
+
+    function renderAll() {
+      const evalRes = getSearchEvaluation();
+      $("totalToolsCount").textContent = state.tools.length;
+      $("btnClearSearch").classList.toggle("hidden", !state.searchQuery);
+
+      // Counts per shed
+      const countByShed = {};
+      const matchCountByShed = {};
+      state.sheds.forEach((s) => { countByShed[s.id] = 0; matchCountByShed[s.id] = 0; });
+      state.tools.forEach((t) => {
+        if (countByShed[t.shedId] !== undefined) countByShed[t.shedId]++;
+      });
+      evalRes.matchingTools.forEach((t) => {
+        if (matchCountByShed[t.shedId] !== undefined) matchCountByShed[t.shedId]++;
+      });
+
+      // Update SVG sheds
+      document.querySelectorAll(".shed-group").forEach((g) => {
+        const shedId = g.dataset.shed;
+        const isSelected = state.selectedShedId === shedId && !state.showAllMode;
+        const isMatch = evalRes.active && evalRes.matchingShedIds.has(shedId);
+        const isDimmed = evalRes.active && !isMatch && !isSelected;
+
+        g.classList.toggle("is-selected", isSelected);
+        g.classList.toggle("is-match", isMatch);
+        g.classList.toggle("is-dimmed", isDimmed);
+
+        const countEl = g.querySelector(`[data-count="${shedId}"]`);
+        if (countEl) {
+          countEl.textContent = evalRes.active && isMatch
+            ? matchCountByShed[shedId]
+            : (countByShed[shedId] || 0);
+        }
+      });
+
+      // Update shed quick chips
+      const chipsHtml = state.sheds.map((s) => {
+        const isActive = state.selectedShedId === s.id && !state.showAllMode;
+        const isMatch = evalRes.active && evalRes.matchingShedIds.has(s.id);
+        const count = countByShed[s.id] || 0;
+        return `
+          <button type="button" class="shed-chip ${isActive ? "active" : ""} ${isMatch ? "match" : ""}" data-chip-shed="${s.id}">
+            <span>${escapeHtml(s.name)}</span>
+            <span style="opacity:.75;">(${count})</span>
+          </button>
+        `;
+      }).join("");
+      $("shedChips").innerHTML = chipsHtml;
+
+      // Status bar text
+      const statusEl = $("searchStatusText");
+      if (evalRes.active) {
+        if (evalRes.matchingTools.length > 0) {
+          const shedNames = [...evalRes.matchingShedIds].map((id) => getShedById(id).name).join(" · ");
+          statusEl.innerHTML = `<span class="search-status-highlight">🟡 ${evalRes.matchingTools.length} coincidencia(s)</span> en: <strong>${escapeHtml(shedNames)}</strong>`;
+        } else if (evalRes.matchingShedIds.size > 0) {
+          statusEl.innerHTML = `<span class="search-status-highlight">🟡 Galpón resaltado</span> (todavía sin herramientas cargadas que coincidan).`;
+        } else {
+          statusEl.innerHTML = `No se encontraron herramientas para "<strong>${escapeHtml(state.searchQuery)}</strong>".`;
+        }
+      } else if (state.showAllMode) {
+        statusEl.textContent = `Mostrando el listado general (${state.tools.length} herramienta${state.tools.length === 1 ? "" : "s"} en total).`;
+      } else if (state.selectedShedId) {
+        const s = getShedById(state.selectedShedId);
+        statusEl.innerHTML = `Viendo: <span class="search-status-highlight">${escapeHtml(s.name)}</span>`;
+      } else {
+        statusEl.textContent = "Tocá un galpón en el esquema o buscá una herramienta en la lupa.";
+      }
+
+      renderListPanel(evalRes);
+    }
+
+    function renderListPanel(evalRes) {
+      const titleEl = $("listPanelTitle");
+      const subEl = $("listPanelSub");
+      const addInShedBtn = $("btnAddInCurrentShed");
+      const container = $("toolListContainer");
+      const editable = canEdit();
+
+      let items = [];
+      let showShedTag = false;
+
+      // Case A: Active search AND no specific shed locked by click -> display matching items highlighted in yellow
+      // (If matches are all inside a single shed, show that shed's full list with matches pinned & highlighted in yellow!)
+      if (evalRes.active && !state.selectedShedId) {
+        if (evalRes.matchingShedIds.size === 1) {
+          const onlyShedId = [...evalRes.matchingShedIds][0];
+          const shed = getShedById(onlyShedId);
+          titleEl.textContent = `🟡 ${shed.name}`;
+          subEl.textContent = `Coincidencias remarcadas en amarillo dentro de este galpón.`;
+          addInShedBtn.classList.toggle("hidden", !editable);
+          addInShedBtn.dataset.shedId = onlyShedId;
+
+          const shedTools = state.tools.filter((t) => t.shedId === onlyShedId);
+          const normQ = normalizeText(state.searchQuery);
+          items = shedTools.sort((a, b) => {
+            const am = toolMatchesQuery(a, normQ) ? 0 : 1;
+            const bm = toolMatchesQuery(b, normQ) ? 0 : 1;
+            return am - bm || (a.name || "").localeCompare(b.name || "");
+          });
+        } else {
+          titleEl.textContent = `🔍 Resultados de búsqueda`;
+          subEl.textContent = evalRes.matchingTools.length
+            ? `${evalRes.matchingTools.length} coincidencia(s) en ${evalRes.matchingShedIds.size} galpones. Tocá un galpón amarillo para ver todo lo que tiene.`
+            : `Sin coincidencias para "${state.searchQuery}".`;
+          addInShedBtn.classList.add("hidden");
+          items = evalRes.matchingTools;
+          showShedTag = true;
+        }
+      }
+      // Case B: Specific shed selected
+      else if (state.selectedShedId && !state.showAllMode) {
+        const shed = getShedById(state.selectedShedId);
+        const shedTools = state.tools.filter((t) => t.shedId === state.selectedShedId);
+        titleEl.textContent = `🏠 ${shed.name}`;
+        subEl.textContent = `${shedTools.length} elemento${shedTools.length === 1 ? "" : "s"}${shed.note ? " · " + shed.note : ""}`;
+        addInShedBtn.classList.toggle("hidden", !editable);
+        addInShedBtn.dataset.shedId = shed.id;
+
+        if (evalRes.active) {
+          const normQ = normalizeText(state.searchQuery);
+          items = shedTools.sort((a, b) => {
+            const am = toolMatchesQuery(a, normQ) ? 0 : 1;
+            const bm = toolMatchesQuery(b, normQ) ? 0 : 1;
+            return am - bm || (a.name || "").localeCompare(b.name || "");
+          });
+        } else {
+          items = shedTools;
+        }
+      }
+      // Case C: Show all tools
+      else if (state.showAllMode) {
+        titleEl.textContent = `📋 Listado general`;
+        subEl.textContent = `${state.tools.length} herramienta${state.tools.length === 1 ? "" : "s"} cargadas en AMBAU`;
+        addInShedBtn.classList.toggle("hidden", !editable);
+        addInShedBtn.dataset.shedId = "";
+        items = state.tools;
+        showShedTag = true;
+      }
+      // Case D: Initial state (nothing selected, no search)
+      else {
+        titleEl.textContent = `📦 Seleccioná un galpón`;
+        subEl.textContent = `Tocá un galpón en el esquema para abrir su listado.`;
+        addInShedBtn.classList.add("hidden");
+        container.innerHTML = `
+          <div class="empty-state">
+            <span class="emoji">👆</span>
+            <p><strong>Tocá cualquiera de los 6 galpones</strong> en el mapa para ver las herramientas que tiene adentro, o escribí en la lupa para buscar en todo el campo.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <span class="emoji">🧰</span>
+            <p>Todavía no hay herramientas cargadas acá.</p>
+            ${editable ? `<button type="button" class="btn btn-primary btn-sm" style="margin-top:12px;" id="btnEmptyAdd">＋ Cargar primera herramienta</button>` : ""}
+          </div>
+        `;
+        const emptyAdd = $("btnEmptyAdd");
+        if (emptyAdd) {
+          emptyAdd.addEventListener("click", () => openToolModal(null, state.selectedShedId || "galpon_abierto"));
+        }
+        return;
+      }
+
+      const normQ = normalizeText(state.searchQuery);
+
+      container.innerHTML = items.map((tool) => {
+        const isMatch = evalRes.active && toolMatchesQuery(tool, normQ);
+        const shed = getShedById(tool.shedId);
+        const stInfo = STATUS_LABELS[tool.status] || STATUS_LABELS.disponible;
+        const qty = Number(tool.quantity) || 1;
+
+        return `
+          <div class="tool-item ${isMatch ? "is-match" : ""}">
+            <div class="tool-main">
+              <div class="tool-name">${isMatch ? highlightText(tool.name, state.searchQuery) : escapeHtml(tool.name)}</div>
+              <div class="tool-meta">
+                ${showShedTag ? `<span class="tag-pill tag-shed" data-jump-shed="${tool.shedId}">📍 ${escapeHtml(shed.name)}</span>` : ""}
+                ${qty > 1 ? `<span class="tag-pill">×${qty}</span>` : ""}
+                ${tool.status && tool.status !== "disponible" ? `<span class="tag-pill ${stInfo.cls}">${stInfo.label}</span>` : ""}
+                ${tool.synonyms ? `<span class="tag-pill">🏷️ ${escapeHtml(tool.synonyms)}</span>` : ""}
+              </div>
+              ${tool.notes ? `<div class="tool-notes">📝 ${escapeHtml(tool.notes)}</div>` : ""}
+            </div>
+            ${editable ? `
+              <div class="tool-actions">
+                <button class="icon-btn" type="button" title="Mover de galpón" data-move-tool="${tool.id}">🚚</button>
+                <button class="icon-btn" type="button" title="Editar" data-edit-tool="${tool.id}">✏️</button>
+                <button class="icon-btn del" type="button" title="Eliminar" data-del-tool="${tool.id}">🗑️</button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ================= MAP & LIST INTERACTION EVENTS =================
+    function selectShed(shedId) {
+      state.showAllMode = false;
+      state.selectedShedId = shedId;
+      renderAll();
+      if (window.innerWidth <= 960) {
+        $("listPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    document.querySelectorAll(".shed-group").forEach((g) => {
+      g.addEventListener("click", () => selectShed(g.dataset.shed));
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectShed(g.dataset.shed);
+        }
+      });
+    });
+
+    $("shedChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-chip-shed]");
+      if (btn) selectShed(btn.dataset.chipShed);
+    });
+
+    $("searchInput").addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      state.showAllMode = false;
+      if (state.searchQuery.trim()) {
+        // Release shed lock so general search highlights & lists matches automatically
+        state.selectedShedId = null;
+      }
+      renderAll();
+    });
+
+    $("btnClearSearch").addEventListener("click", () => {
+      state.searchQuery = "";
+      $("searchInput").value = "";
+      renderAll();
+      $("searchInput").focus();
+    });
+
+    $("btnShowAllTools").addEventListener("click", () => {
+      state.searchQuery = "";
+      $("searchInput").value = "";
+      state.selectedShedId = null;
+      state.showAllMode = true;
+      renderAll();
+    });
+
+    // Delegate clicks inside tool list (jump shed / edit / move / delete)
+    $("toolListContainer").addEventListener("click", async (e) => {
+      const jump = e.target.closest("[data-jump-shed]");
+      if (jump) {
+        selectShed(jump.dataset.jumpShed);
+        return;
+      }
+
+      if (!canEdit()) return;
+
+      const editBtn = e.target.closest("[data-edit-tool]");
+      if (editBtn) {
+        const tool = state.tools.find((t) => t.id === editBtn.dataset.editTool);
+        if (tool) openToolModal(tool);
+        return;
+      }
+
+      const moveBtn = e.target.closest("[data-move-tool]");
+      if (moveBtn) {
+        const tool = state.tools.find((t) => t.id === moveBtn.dataset.moveTool);
+        if (tool) openMoveModal(tool);
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-del-tool]");
+      if (delBtn) {
+        const tool = state.tools.find((t) => t.id === delBtn.dataset.delTool);
+        if (!tool) return;
+        if (confirm(`¿Eliminar "${tool.name}" de ${getShedById(tool.shedId).name}?`)) {
+          try {
+            await deleteDoc(doc(db, "tools", tool.id));
+            showToast("Herramienta eliminada");
+          } catch (err) {
+            alert("No se pudo eliminar: " + err.message);
+          }
+        }
+      }
+    });
+
+    // ================= ADMIN: ADD / EDIT / MOVE TOOL =================
+    function populateShedSelect(selectEl, selectedId) {
+      selectEl.innerHTML = state.sheds.map((s) =>
+        `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${escapeHtml(s.name)}</option>`
+      ).join("");
+    }
+
+    function openToolModal(tool = null, defaultShedId = null) {
+      if (!canEdit()) return;
+      const targetShed = tool?.shedId || defaultShedId || state.selectedShedId || state.sheds[0].id;
+      populateShedSelect($("toolShed"), targetShed);
+
+      $("toolModalTitle").textContent = tool ? "✏️ Editar herramienta" : "＋ Agregar herramienta";
+      $("toolEditId").value = tool?.id || "";
+      $("toolName").value = tool?.name || "";
+      $("toolQty").value = tool?.quantity || 1;
+      $("toolStatus").value = tool?.status || "disponible";
+      $("toolSynonyms").value = tool?.synonyms || "";
+      $("toolNotes").value = tool?.notes || "";
+
+      $("toolModalBackdrop").classList.remove("hidden");
+      setTimeout(() => $("toolName").focus(), 60);
+    }
+
+    $("btnAddToolTop").addEventListener("click", () => openToolModal(null, state.selectedShedId || state.sheds[0].id));
+    $("btnAddInCurrentShed").addEventListener("click", (e) => {
+      openToolModal(null, e.currentTarget.dataset.shedId || state.selectedShedId || state.sheds[0].id);
+    });
+
+    $("toolForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canEdit()) return;
+
+      const id = $("toolEditId").value;
+      const payload = {
+        name: $("toolName").value.trim(),
+        shedId: $("toolShed").value,
+        quantity: Math.max(1, parseInt($("toolQty").value, 10) || 1),
+        status: $("toolStatus").value,
+        synonyms: $("toolSynonyms").value.trim(),
+        notes: $("toolNotes").value.trim(),
+        updatedAt: serverTimestamp(),
+        updatedBy: state.user.email
+      };
+
+      if (!payload.name) return;
+
+      $("btnSaveTool").disabled = true;
+      try {
+        if (id) {
+          await updateDoc(doc(db, "tools", id), payload);
+          showToast("Herramienta actualizada");
+        } else {
+          await addDoc(collection(db, "tools"), {
+            ...payload,
+            createdAt: serverTimestamp()
+          });
+          showToast(`Agregada en ${getShedById(payload.shedId).name}`);
+          state.selectedShedId = payload.shedId;
+          state.showAllMode = false;
+        }
+        $("toolModalBackdrop").classList.add("hidden");
+      } catch (err) {
+        alert("Error al guardar: " + err.message);
+      } finally {
+        $("btnSaveTool").disabled = false;
+      }
+    });
+
+    function openMoveModal(tool) {
+      if (!canEdit()) return;
+      $("moveToolId").value = tool.id;
+      $("moveToolName").textContent = tool.name;
+      populateShedSelect($("moveTargetShed"), tool.shedId);
+      $("moveModalBackdrop").classList.remove("hidden");
+    }
+
+    $("moveForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canEdit()) return;
+      const id = $("moveToolId").value;
+      const targetShed = $("moveTargetShed").value;
+      try {
+        await updateDoc(doc(db, "tools", id), {
+          shedId: targetShed,
+          updatedAt: serverTimestamp(),
+          updatedBy: state.user.email
+        });
+        $("moveModalBackdrop").classList.add("hidden");
+        showToast(`Movida a ${getShedById(targetShed).name}`);
+      } catch (err) {
+        alert("Error al mover: " + err.message);
+      }
+    });
+
+    // ================= ADMIN: USERS MANAGEMENT =================
+    function renderUsersModal() {
+      const container = $("usersListContainer");
+      const order = { pending: 0, approved: 1, denied: 2 };
+      const sorted = [...state.users].sort((a, b) => {
+        if (a.role === "admin") return -1;
+        if (b.role === "admin") return 1;
+        return (order[a.status] ?? 9) - (order[b.status] ?? 9);
+      });
+
+      if (!sorted.length) {
+        container.innerHTML = `<div class="empty-state">Todavía no hay otros usuarios registrados.</div>`;
+        return;
+      }
+
+      container.innerHTML = sorted.map((u) => {
+        const isSelfAdmin = (u.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        const stClass = isSelfAdmin
+          ? "st-admin"
+          : u.status === "approved"
+            ? "st-approved"
+            : u.status === "denied"
+              ? "st-denied"
+              : "st-pending";
+        const stLabel = isSelfAdmin
+          ? "Admin"
+          : u.status === "approved"
+            ? "Aprobado"
+            : u.status === "denied"
+              ? "Denegado"
+              : "Pendiente";
+
+        return `
+          <div class="user-row">
+            <div class="user-info">
+              <strong>
+                ${escapeHtml(u.displayName || "Sin nombre")}
+                <span class="user-status-badge ${stClass}">${stLabel}</span>
+              </strong>
+              <span>${escapeHtml(u.email || u.uid)}</span>
+            </div>
+            ${isSelfAdmin ? `<span style="font-size:0.78rem; color:var(--muted);">Propietario</span>` : `
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${u.status !== "approved" ? `<button class="btn btn-success btn-sm" data-user-act="approve" data-uid="${u.uid}">✓ Aprobar</button>` : ""}
+                ${u.status !== "denied" ? `<button class="btn btn-danger btn-sm" data-user-act="deny" data-uid="${u.uid}">✕ Denegar</button>` : ""}
+                ${u.status !== "pending" ? `<button class="btn btn-secondary btn-sm" data-user-act="pending" data-uid="${u.uid}">⏳ Pendiente</button>` : ""}
+                <button class="icon-btn del" title="Borrar registro" data-user-act="delete" data-uid="${u.uid}">🗑️</button>
+              </div>
+            `}
+          </div>
+        `;
+      }).join("");
+    }
+
+    $("btnUsersModal").addEventListener("click", () => {
+      if (!canEdit()) return;
+      renderUsersModal();
+      $("usersModalBackdrop").classList.remove("hidden");
+    });
+
+    $("usersListContainer").addEventListener("click", async (e) => {
+      if (!canEdit()) return;
+      const btn = e.target.closest("[data-user-act]");
+      if (!btn) return;
+      const uid = btn.dataset.uid;
+      const act = btn.dataset.userAct;
+      const ref = doc(db, "users", uid);
+
+      try {
+        if (act === "approve") {
+          await updateDoc(ref, { status: "approved", updatedAt: serverTimestamp() });
+          showToast("Usuario aprobado (acceso de solo lectura)");
+        } else if (act === "deny") {
+          await updateDoc(ref, { status: "denied", updatedAt: serverTimestamp() });
+          showToast("Acceso denegado");
+        } else if (act === "pending") {
+          await updateDoc(ref, { status: "pending", updatedAt: serverTimestamp() });
+          showToast("Usuario pasado a pendiente");
+        } else if (act === "delete") {
+          if (confirm("¿Eliminar el registro de este usuario?")) {
+            await deleteDoc(ref);
+            showToast("Registro eliminado");
+          }
+        }
+      } catch (err) {
+        alert("No se pudo actualizar el usuario: " + err.message);
+      }
+    });
+
+    // ================= ADMIN: SHEDS CONFIG =================
+    $("btnShedsModal").addEventListener("click", () => {
+      if (!canEdit()) return;
+      $("shedsConfigFields").innerHTML = state.sheds.map((s) => `
+        <div class="user-row" style="display:block;">
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Nombre (${s.id})</label>
+              <input class="input" data-shed-name="${s.id}" value="${escapeHtml(s.name)}" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Nota / referencia</label>
+              <input class="input" data-shed-note="${s.id}" value="${escapeHtml(s.note || "")}" />
+            </div>
+          </div>
+        </div>
+      `).join("");
+      $("shedsModalBackdrop").classList.remove("hidden");
+    });
+
+    $("shedsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canEdit()) return;
+      const updated = state.sheds.map((s) => {
+        const nameEl = document.querySelector(`[data-shed-name="${s.id}"]`);
+        const noteEl = document.querySelector(`[data-shed-note="${s.id}"]`);
+        return {
+          ...s,
+          name: nameEl?.value.trim() || s.name,
+          note: noteEl?.value.trim() || ""
+        };
+      });
+      try {
+        await setDoc(doc(db, "app_data", "sheds"), {
+          list: updated,
+          updatedAt: serverTimestamp(),
+          updatedBy: state.user.email
+        });
+        $("shedsModalBackdrop").classList.add("hidden");
+        showToast("Nombres de galpones actualizados");
+      } catch (err) {
+        alert("Error al guardar galpones: " + err.message);
+      }
+    });
+
+    // ================= ADMIN: PREVIEW AS USER =================
+    $("btnTogglePreview").addEventListener("click", () => {
+      if (!state.isRealAdmin) return;
+      state.previewAsUser = true;
+      updateRoleUI();
+      renderAll();
+    });
+
+    $("btnExitPreview").addEventListener("click", () => {
+      state.previewAsUser = false;
+      updateRoleUI();
+      renderAll();
+    });
+
+    // ================= ADMIN: CSV EXPORT & IMPORT =================
+    $("btnDataModal").addEventListener("click", () => {
+      if (!canEdit()) return;
+      $("csvFileInput").value = "";
+      $("dataModalBackdrop").classList.remove("hidden");
+    });
+
+    function csvEscape(v) {
+      const s = String(v ?? "");
+      return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    $("btnExportCsv").addEventListener("click", () => {
+      const headers = ["nombre", "galpon", "galpon_nombre", "cantidad", "estado", "sinonimos", "notas"];
+      const rows = state.tools.map((t) => [
+        t.name,
+        t.shedId,
+        getShedById(t.shedId).name,
+        t.quantity || 1,
+        t.status || "disponible",
+        t.synonyms || "",
+        t.notes || ""
+      ].map(csvEscape).join(","));
+
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `inventario_ambau_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV descargado");
+    });
+
+    function parseCsvLine(line, sep) {
+      const res = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === sep && !inQuotes) {
+          res.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      res.push(cur.trim());
+      return res;
+    }
+
+    $("btnImportCsv").addEventListener("click", async () => {
+      if (!canEdit()) return;
+      const file = $("csvFileInput").files?.[0];
+      if (!file) {
+        alert("Seleccioná un archivo CSV primero.");
+        return;
+      }
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).filter((l) => l.trim());
+      if (lines.length < 2) {
+        alert("El archivo no tiene filas de datos.");
+        return;
+      }
+      const sep = lines[0].includes(";") && !lines[0].includes(",") ? ";" : ",";
+      const headers = parseCsvLine(lines[0], sep).map(normalizeText);
+      const idxName = headers.findIndex((h) => h.includes("nombre") || h === "herramienta");
+      const idxShed = headers.findIndex((h) => h === "galpon" || h === "ubicacion" || h === "sector");
+      const idxQty = headers.findIndex((h) => h.includes("cant"));
+      const idxStatus = headers.findIndex((h) => h.includes("estado"));
+      const idxSyn = headers.findIndex((h) => h.includes("sinonim") || h.includes("tag"));
+      const idxNotes = headers.findIndex((h) => h.includes("nota") || h.includes("obs"));
+
+      if (idxName === -1 || idxShed === -1) {
+        alert("El CSV debe tener al menos las columnas 'nombre' y 'galpon'.");
+        return;
+      }
+
+      let added = 0;
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i], sep);
+        const name = cols[idxName];
+        const rawShed = cols[idxShed];
+        if (!name || !rawShed) continue;
+
+        const normShed = normalizeText(rawShed);
+        const matchedShed = state.sheds.find((s) =>
+          normalizeText(s.id) === normShed || normalizeText(s.name) === normShed
+        );
+        const shedId = matchedShed ? matchedShed.id : "galpon_abierto";
+
+        await addDoc(collection(db, "tools"), {
+          name,
+          shedId,
+          quantity: idxQty !== -1 ? (Math.max(1, parseInt(cols[idxQty], 10) || 1)) : 1,
+          status: idxStatus !== -1 && ["disponible", "en_uso", "reparacion"].includes(cols[idxStatus]) ? cols[idxStatus] : "disponible",
+          synonyms: idxSyn !== -1 ? (cols[idxSyn] || "") : "",
+          notes: idxNotes !== -1 ? (cols[idxNotes] || "") : "",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+          updatedBy: state.user.email
+        });
+        added++;
+      }
+
+      $("dataModalBackdrop").classList.add("hidden");
+      showToast(`Se importaron ${added} herramienta(s)`);
+    });
+
+    // ================= EXPORT PDF (PRINT A4) =================
+    $("btnPrintPdf").addEventListener("click", () => {
+      const today = new Date().toLocaleDateString("es-AR", {
+        day: "2-digit", month: "2-digit", year: "numeric"
+      });
+
+      // Clone SVG cleanly for light paper print
+      const svgClone = $("ambauMap").cloneNode(true);
+      svgClone.querySelectorAll(".shed-shape").forEach((el) => {
+        el.setAttribute("fill", "#fef9c3");
+        el.setAttribute("stroke", "#1e293b");
+        el.setAttribute("stroke-width", "3");
+      });
+      svgClone.querySelectorAll("text").forEach((el) => {
+        if (!el.classList.contains("shed-count-text")) {
+          el.setAttribute("fill", "#0f172a");
+        }
+      });
+
+      const shedSections = state.sheds.map((s) => {
+        const list = state.tools.filter((t) => t.shedId === s.id);
+        const rows = list.length
+          ? list.map((t) => `
+              <tr>
+                <td><strong>${escapeHtml(t.name)}</strong></td>
+                <td style="width:65px; text-align:center;">${t.quantity || 1}</td>
+                <td style="width:110px;">${(STATUS_LABELS[t.status] || STATUS_LABELS.disponible).label}</td>
+                <td>${escapeHtml(t.notes || "-")}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="4" style="color:#64748b; font-style:italic;">Sin herramientas cargadas.</td></tr>`;
+
+        return `
+          <div class="print-shed-block">
+            <div class="print-shed-title">${escapeHtml(s.name)} (${list.length})</div>
+            <table class="print-table">
+              <thead>
+                <tr>
+                  <th>Herramienta / Elemento</th>
+                  <th style="width:65px; text-align:center;">Cant.</th>
+                  <th style="width:110px;">Estado</th>
+                  <th>Notas / Referencia</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      }).join("");
+
+      $("printSection").innerHTML = `
+        <div class="print-header">
+          <div>
+            <h1 style="font-size:18px; margin-bottom:2px;">Mapa de Herramientas · AMBAU</h1>
+            <div style="font-size:11px; color:#475569;">Esquema general e inventario por galpón</div>
+          </div>
+          <div style="font-size:11px; text-align:right; color:#475569;">
+            Fecha: ${today}<br/>
+            Total: ${state.tools.length} herramienta(s)
+          </div>
+        </div>
+        <div class="print-map-box">${svgClone.outerHTML}</div>
+        ${shedSections}
+      `;
+
+      window.print();
+    });
+
+    // ================= MODAL CLOSE HANDLERS =================
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $(btn.dataset.closeModal).classList.add("hidden");
+      });
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach((bg) => {
+      bg.addEventListener("click", (e) => {
+        if (e.target === bg) bg.classList.add("hidden");
+      });
+    });
+  </script>
+</body>
+</html>
