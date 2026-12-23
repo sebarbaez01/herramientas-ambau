@@ -157,12 +157,7 @@
     .btn-warn { background: var(--orange-soft); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.4); }
     .btn-warn:hover { background: rgba(251, 146, 60, 0.28); }
 
-    .btn-link {
-      color: var(--blue);
-      font-size: 0.84rem;
-      font-weight: 600;
-      padding: 4px 0;
-    }
+    .btn-link { color: var(--blue); font-size: 0.84rem; font-weight: 600; padding: 4px 0; }
     .btn-link:hover { text-decoration: underline; }
 
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
@@ -256,7 +251,6 @@
       flex-wrap: wrap;
     }
     .banner-preview { background: rgba(56, 189, 248, 0.18); border-bottom: 1px solid rgba(56, 189, 248, 0.4); color: #e0f2fe; }
-    .banner-maint { background: rgba(251, 146, 60, 0.2); border-bottom: 1px solid rgba(251, 146, 60, 0.45); color: #ffedd5; }
 
     .topbar {
       position: sticky;
@@ -320,6 +314,83 @@
       font-weight: 800;
       padding: 1px 6px;
       border-radius: 999px;
+    }
+
+    /* ================= FOCUSED SHARED ITEM VIEW ================= */
+    .focused-wrap {
+      max-width: 720px;
+      margin: 8px auto 24px;
+    }
+
+    .focused-card {
+      background: var(--surface);
+      border: 2px solid var(--yellow);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.12), var(--shadow);
+    }
+
+    .focused-header {
+      padding: 16px 20px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(30, 41, 59, 0.4));
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .focused-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #fef08a;
+      margin-top: 6px;
+      overflow-wrap: break-word;
+    }
+
+    .focused-body { padding: 18px 20px; }
+
+    .focused-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 540px) {
+      .focused-grid { grid-template-columns: 1fr; }
+    }
+
+    .focused-stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .focused-stat-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+    .focused-stat-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: break-word;
+    }
+
+    .focused-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     /* ================= MAIN WORKSPACE ================= */
@@ -399,21 +470,9 @@
       transition: all 0.15s ease;
     }
     .filter-pill:hover { color: var(--text); border-color: #64748b; }
-    .filter-pill.active {
-      background: var(--yellow-soft);
-      border-color: var(--yellow);
-      color: var(--yellow);
-    }
-    .filter-pill.active-orange {
-      background: var(--orange-soft);
-      border-color: var(--orange);
-      color: #fdba74;
-    }
-    .filter-pill.active-red {
-      background: var(--red-soft);
-      border-color: var(--red);
-      color: #fca5a5;
-    }
+    .filter-pill.active { background: var(--yellow-soft); border-color: var(--yellow); color: var(--yellow); }
+    .filter-pill.active-orange { background: var(--orange-soft); border-color: var(--orange); color: #fdba74; }
+    .filter-pill.active-red { background: var(--red-soft); border-color: var(--red); color: #fca5a5; }
 
     .filter-select {
       background: var(--surface);
@@ -440,20 +499,14 @@
     }
     .search-status-highlight { color: var(--yellow); font-weight: 700; }
 
-    .net-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
+    .net-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; }
     .net-online { color: #86efac; }
     .net-offline { color: #fdba74; }
 
     /* Two-column layout */
     .workspace {
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr);
+      grid-template-columns: minmax(0, 1.3fr) minmax(340px, 0.95fr);
       gap: 16px;
       align-items: start;
     }
@@ -520,7 +573,8 @@
     }
 
     .shed-label { fill: #f8fafc; font-size: 13px; font-weight: 700; text-anchor: middle; pointer-events: none; }
-    .shed-label-small { fill: #e2e8f0; font-size: 11.5px; font-weight: 700; pointer-events: none; }
+    .shed-short-label { fill: #f8fafc; font-size: 12.5px; font-weight: 800; text-anchor: middle; pointer-events: none; }
+    .shed-side-label { fill: #e2e8f0; font-size: 12px; font-weight: 700; pointer-events: none; }
     .shed-count-bg { fill: #0f172a; stroke: #475569; stroke-width: 1.5; }
     .shed-group.is-match .shed-count-bg,
     .shed-group.is-selected .shed-count-bg { fill: var(--yellow); stroke: #854d0e; }
@@ -574,13 +628,7 @@
       aspect-ratio: 4 / 3;
       cursor: pointer;
     }
-    .shed-photo-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.2s ease;
-    }
+    .shed-photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s ease; }
     .shed-photo-thumb:hover img { transform: scale(1.04); }
     .shed-photo-caption {
       position: absolute;
@@ -596,7 +644,7 @@
       text-overflow: ellipsis;
     }
 
-    /* ================= TOOL LIST & CARDS (CLEAN WRAPPING) ================= */
+    /* ================= TOOL LIST & CARDS ================= */
     .list-header-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
 
     .tool-list {
@@ -623,9 +671,6 @@
       background: rgba(250, 204, 21, 0.13);
       border: 2px solid var(--yellow);
       box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.1);
-    }
-    .tool-item.is-deep-linked {
-      animation: shedPulse 1.5s ease-in-out 3;
     }
 
     .tool-top-row {
@@ -684,7 +729,6 @@
     .status-use { color: #fde047; border-color: rgba(250, 204, 21, 0.45); background: var(--yellow-soft); font-weight: 700; }
     .status-rep { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); background: var(--red-soft); font-weight: 700; }
 
-    /* FIX V2: Notes wrap strictly inside card on multiple lines without cutting words mid-letter */
     .tool-notes {
       font-size: 0.83rem;
       color: #cbd5e1;
@@ -765,7 +809,7 @@
       box-shadow: var(--shadow);
       overflow: hidden;
     }
-    .modal-lg { max-width: 740px; }
+    .modal-lg { max-width: 760px; }
     .modal-xl { max-width: 920px; }
 
     .modal-header {
@@ -841,19 +885,11 @@
       max-height: 64vh;
       object-fit: contain;
       transition: transform 0.2s ease;
-      transform-origin: center center;
       cursor: zoom-in;
       display: block;
     }
-    .lightbox-stage.zoomed {
-      display: block;
-      text-align: center;
-    }
-    .lightbox-stage.zoomed img {
-      max-width: none;
-      max-height: none;
-      cursor: zoom-out;
-    }
+    .lightbox-stage.zoomed { display: block; text-align: center; }
+    .lightbox-stage.zoomed img { max-width: none; max-height: none; cursor: zoom-out; }
 
     /* QR Grid preview */
     .qr-grid-preview {
@@ -899,7 +935,7 @@
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
       body { background: #fff !important; color: #111 !important; }
-      #appRoot, #authScreen, #gateScreen, #maintenanceScreen, #loadingScreen, .modal-backdrop, .toast {
+      #appRoot, #authScreen, #gateScreen, #loadingScreen, .modal-backdrop, .toast {
         display: none !important;
       }
 
@@ -943,7 +979,6 @@
         margin-bottom: 5px;
       }
 
-      /* FIX V2: Fixed columns + proper word wrapping respecting spelling */
       .print-table {
         width: 100%;
         table-layout: fixed;
@@ -967,7 +1002,6 @@
       .col-status { width: 19%; }
       .col-notes { width: 33%; }
 
-      /* QR Print Sheet (2 x 3 cards on A4) */
       .print-qr-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -1000,10 +1034,7 @@
         display: block;
         margin: 0 auto 6px;
       }
-      .print-qr-foot {
-        font-size: 9px;
-        color: #475569;
-      }
+      .print-qr-foot { font-size: 9px; color: #475569; }
     }
   </style>
 </head>
@@ -1093,30 +1124,8 @@
     </div>
   </section>
 
-  <!-- ================= 3B. MAINTENANCE MODE SCREEN ================= -->
-  <section id="maintenanceScreen" class="center-screen hidden">
-    <div class="card" style="text-align:center;">
-      <div class="gate-icon gate-pending" style="margin:0 auto 14px;">🛠️</div>
-      <div class="brand-badge" style="margin-bottom:10px;">Mapa de Herramientas · AMBAU</div>
-      <h1 id="maintScreenTitle" style="color:var(--yellow);">Refaccionando app</h1>
-      <p id="maintScreenMsg" class="subtitle" style="color:#e2e8f0; margin-top:8px;">
-        En caso de emergencia contactarse con Seba.
-      </p>
-      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-        <button id="btnMaintRetry" class="btn btn-primary" type="button">🔄 Reintentar</button>
-        <button id="btnMaintExitPreview" class="btn btn-secondary hidden" type="button">⚡ Volver a modo Admin</button>
-        <button id="btnMaintLogout" class="btn btn-danger" type="button">Cerrar sesión</button>
-      </div>
-    </div>
-  </section>
-
   <!-- ================= 4. MAIN APPLICATION ================= -->
   <div id="appRoot" class="hidden">
-    <div id="maintAdminBanner" class="top-banner banner-maint hidden">
-      <span>🛠️ <strong>Modo mantenimiento ACTIVO</strong>: el equipo ve el aviso de refacción mientras vos podés seguir editando.</span>
-      <button id="btnQuickDisableMaint" class="btn btn-warn btn-xs" type="button">Desactivar ahora</button>
-    </div>
-
     <div id="previewBanner" class="top-banner banner-preview hidden">
       <span>👁️ Estás probando la <strong>vista de usuario aprobado</strong> (puede marcar estado y avisar correcciones, pero no editar ni borrar).</span>
       <button id="btnExitPreview" class="btn btn-primary btn-xs" type="button">Volver a modo Admin</button>
@@ -1146,7 +1155,6 @@
             👥 Usuarios <span id="pendingBadge" class="badge-count hidden">0</span>
           </button>
           <button id="btnShedsModal" class="btn btn-secondary btn-sm admin-only hidden" type="button">🏷️ Galpones</button>
-          <button id="btnMaintModal" class="btn btn-secondary btn-sm admin-only hidden" type="button" title="Modo mantenimiento">🛠️ Mant.</button>
           <button id="btnDataModal" class="btn btn-secondary btn-sm admin-only hidden" type="button" title="Importar o exportar CSV">📥 CSV</button>
           <button id="btnTogglePreview" class="btn btn-secondary btn-sm admin-only hidden" type="button" title="Ver como usuario común">👁️ Vista</button>
 
@@ -1160,186 +1168,190 @@
     </header>
 
     <main class="main-container">
-      <!-- Search bar -->
-      <div class="search-bar-wrap">
-        <div class="search-input-box">
-          <span class="search-icon">🔍</span>
-          <input
-            id="searchInput"
-            class="search-input"
-            type="search"
-            placeholder="Buscar herramienta, insumo, ubicación, persona o palabra clave…"
-            autocomplete="off"
-          />
-          <button id="btnClearSearch" class="search-clear hidden" type="button" aria-label="Limpiar búsqueda">✕</button>
+
+      <!-- FOCUSED SHARED ITEM VIEW (when opening ?tool=ID) -->
+      <section id="focusedToolView" class="focused-wrap hidden"></section>
+
+      <!-- REGULAR MAP + LIST VIEW -->
+      <div id="regularMainView">
+        <!-- Search bar -->
+        <div class="search-bar-wrap">
+          <div class="search-input-box">
+            <span class="search-icon">🔍</span>
+            <input
+              id="searchInput"
+              class="search-input"
+              type="search"
+              placeholder="Buscar herramienta, insumo, ubicación, persona o palabra clave…"
+              autocomplete="off"
+            />
+            <button id="btnClearSearch" class="search-clear hidden" type="button" aria-label="Limpiar búsqueda">✕</button>
+          </div>
+          <button id="btnShowAllTools" class="btn btn-secondary" type="button">
+            📋 Todo (<span id="totalToolsCount">0</span>)
+          </button>
         </div>
-        <button id="btnShowAllTools" class="btn btn-secondary" type="button">
-          📋 Todo (<span id="totalToolsCount">0</span>)
-        </button>
-      </div>
 
-      <!-- Quick filters -->
-      <div class="filters-bar">
-        <button class="filter-pill active" type="button" data-quick-filter="all">Todos</button>
-        <button class="filter-pill" type="button" data-quick-filter="en_uso">
-          ✋ En uso (<span id="cntInUse">0</span>)
-        </button>
-        <button class="filter-pill" type="button" data-quick-filter="reparacion">
-          ⚠️ Reparación (<span id="cntRep">0</span>)
-        </button>
-        <button class="filter-pill" type="button" data-quick-filter="low_stock">
-          🛒 Queda poco (<span id="cntLowStock">0</span>)
-        </button>
-        <select id="categoryFilter" class="filter-select" aria-label="Filtrar por categoría">
-          <option value="all">📂 Todas las categorías</option>
-          <option value="herramientas">🔧 Herramientas</option>
-          <option value="insumos">🧪 Insumos</option>
-          <option value="dron_medicion">🚁 Dron / Medición</option>
-          <option value="repuestos">⚙️ Repuestos</option>
-          <option value="otros">📦 Otros</option>
-        </select>
-      </div>
+        <!-- Quick filters -->
+        <div class="filters-bar">
+          <button class="filter-pill active" type="button" data-quick-filter="all">Todos</button>
+          <button class="filter-pill" type="button" data-quick-filter="en_uso">
+            ✋ En uso (<span id="cntInUse">0</span>)
+          </button>
+          <button class="filter-pill" type="button" data-quick-filter="reparacion">
+            ⚠️ Reparación (<span id="cntRep">0</span>)
+          </button>
+          <button class="filter-pill" type="button" data-quick-filter="low_stock">
+            🛒 Queda poco (<span id="cntLowStock">0</span>)
+          </button>
+          <select id="categoryFilter" class="filter-select" aria-label="Filtrar por categoría">
+            <option value="all">📂 Todas las categorías</option>
+            <option value="herramientas">🔧 Herramientas</option>
+            <option value="insumos">🧪 Insumos</option>
+            <option value="dron_medicion">🚁 Dron / Medición</option>
+            <option value="repuestos">⚙️ Repuestos</option>
+            <option value="otros">📦 Otros</option>
+          </select>
+        </div>
 
-      <div class="search-status-bar">
-        <span id="searchStatusText">Tocá un galpón en el esquema o buscá en la lupa.</span>
-        <span id="netIndicator" class="net-badge net-online">● En línea (offline listo)</span>
-      </div>
+        <div class="search-status-bar">
+          <span id="searchStatusText">Tocá un galpón en el esquema o buscá en la lupa.</span>
+          <span id="netIndicator" class="net-badge net-online">● En línea (offline listo)</span>
+        </div>
 
-      <!-- Workspace: Map + List -->
-      <div class="workspace">
-        <!-- MAP PANEL -->
-        <section class="panel">
-          <div class="panel-header">
-            <h3>🗺️ Esquema de galpones</h3>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <button id="btnViewAerial" class="btn btn-secondary btn-xs hidden" type="button">📷 Foto aérea</button>
-              <span style="font-size:0.76rem; color:var(--muted);">V2</span>
+        <!-- Workspace: Map + List -->
+        <div class="workspace">
+          <!-- MAP PANEL -->
+          <section class="panel">
+            <div class="panel-header">
+              <h3>🗺️ Esquema de galpones</h3>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button id="btnViewAerial" class="btn btn-secondary btn-xs hidden" type="button">📷 Foto aérea</button>
+                <span style="font-size:0.76rem; color:var(--muted);">V2</span>
+              </div>
             </div>
-          </div>
-          <div class="panel-body">
-            <div class="map-stage">
-              <svg id="ambauMap" viewBox="0 0 960 580" role="img" aria-label="Esquema interactivo de galpones de AMBAU">
-                <defs>
-                  <pattern id="gridPattern" width="32" height="32" patternUnits="userSpaceOnUse">
-                    <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1"/>
-                  </pattern>
-                </defs>
+            <div class="panel-body">
+              <div class="map-stage">
+                <svg id="ambauMap" viewBox="0 0 1040 580" role="img" aria-label="Esquema interactivo de galpones de AMBAU">
+                  <defs>
+                    <pattern id="gridPattern" width="32" height="32" patternUnits="userSpaceOnUse">
+                      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1"/>
+                    </pattern>
+                  </defs>
 
-                <rect x="0" y="0" width="960" height="580" fill="url(#gridPattern)" rx="10" />
+                  <rect x="0" y="0" width="1040" height="580" fill="url(#gridPattern)" rx="10" />
 
-                <!-- Reference: CASA -->
-                <g id="ref-casa" pointer-events="none">
-                  <polygon
-                    points="770,76 902,166 852,306 688,306 638,166"
-                    fill="rgba(194, 135, 90, 0.14)"
-                    stroke="#c2875a"
-                    stroke-width="4"
-                    stroke-linejoin="round"
-                  />
-                  <text x="770" y="196" fill="#e6b893" font-size="18" font-weight="800" text-anchor="middle">CASA</text>
-                  <text x="770" y="218" fill="#94a3b8" font-size="11" text-anchor="middle">(Referencia)</text>
-                </g>
+                  <!-- Reference: CASA (futuras oficinas) -->
+                  <g id="ref-casa" pointer-events="none">
+                    <polygon
+                      points="860,76 992,166 942,306 778,306 728,166"
+                      fill="rgba(194, 135, 90, 0.14)"
+                      stroke="#c2875a"
+                      stroke-width="4"
+                      stroke-linejoin="round"
+                    />
+                    <text x="860" y="196" fill="#e6b893" font-size="18" font-weight="800" text-anchor="middle">CASA</text>
+                    <text x="860" y="218" fill="#94a3b8" font-size="11" text-anchor="middle">(Referencia)</text>
+                  </g>
 
-                <!-- Reference: AGUA -->
-                <g id="ref-agua" pointer-events="none">
-                  <circle cx="892" cy="362" r="28" fill="rgba(56, 189, 248, 0.16)" stroke="#38bdf8" stroke-width="4" />
-                  <text x="892" y="367" fill="#7dd3fc" font-size="18" text-anchor="middle">💧</text>
-                  <text x="892" y="408" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle">Agua</text>
-                </g>
+                  <!-- Reference: AGUA -->
+                  <g id="ref-agua" pointer-events="none">
+                    <circle cx="978" cy="362" r="28" fill="rgba(56, 189, 248, 0.16)" stroke="#38bdf8" stroke-width="4" />
+                    <text x="978" y="367" fill="#7dd3fc" font-size="18" text-anchor="middle">💧</text>
+                    <text x="978" y="408" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle">Agua</text>
+                  </g>
 
-                <!-- SHED 1: Galpón abierto -->
-                <g class="shed-group" data-shed="galpon_abierto" tabindex="0">
-                  <rect class="shed-shape" x="506" y="140" width="102" height="156" />
-                  <text class="shed-label" x="557" y="205" data-label-line1="galpon_abierto">Galpón</text>
-                  <text class="shed-label" x="557" y="223" data-label-line2="galpon_abierto">abierto</text>
-                  <circle class="shed-count-bg" cx="594" cy="156" r="14" />
-                  <text class="shed-count-text" x="594" y="156" data-count="galpon_abierto">0</text>
-                </g>
+                  <!-- SHED 1: Galpón abierto -->
+                  <g class="shed-group" data-shed="galpon_abierto" tabindex="0">
+                    <rect class="shed-shape" x="596" y="138" width="104" height="158" />
+                    <text class="shed-label" x="648" y="212" data-box-label="galpon_abierto">Galpón abierto</text>
+                    <circle class="shed-count-bg" cx="686" cy="154" r="14" />
+                    <text class="shed-count-text" x="686" y="154" data-count="galpon_abierto">0</text>
+                  </g>
 
-                <!-- SHED 2: Galpón del dron (y de las ratas) -->
-                <g class="shed-group" data-shed="galpon_dron" tabindex="0">
-                  <rect class="shed-shape" x="282" y="140" width="200" height="156" />
-                  <text class="shed-label" x="382" y="204" data-label-line1="galpon_dron">Galpón del dron</text>
-                  <text class="shed-label" x="382" y="224" data-label-line2="galpon_dron">(y de las ratas)</text>
-                  <circle class="shed-count-bg" cx="466" cy="156" r="14" />
-                  <text class="shed-count-text" x="466" y="156" data-count="galpon_dron">0</text>
-                </g>
+                  <!-- SHED 2: Galpón del dron -->
+                  <g class="shed-group" data-shed="galpon_dron" tabindex="0">
+                    <rect class="shed-shape" x="368" y="138" width="204" height="158" />
+                    <text class="shed-label" x="470" y="212" data-box-label="galpon_dron">Galpón del dron</text>
+                    <circle class="shed-count-bg" cx="556" cy="154" r="14" />
+                    <text class="shed-count-text" x="556" y="154" data-count="galpon_dron">0</text>
+                  </g>
 
-                <!-- SHED 3: Galpón de las ratas 1 -->
-                <g class="shed-group" data-shed="ratas_1" tabindex="0">
-                  <rect class="shed-shape" x="150" y="106" width="76" height="66" />
-                  <text class="shed-label" x="188" y="144">Ratas 1</text>
-                  <text class="shed-label-small" x="140" y="143" text-anchor="end" data-side-label="ratas_1">Galpón de las ratas 1</text>
-                  <circle class="shed-count-bg" cx="216" cy="118" r="12" />
-                  <text class="shed-count-text" x="216" y="118" data-count="ratas_1">0</text>
-                </g>
+                  <!-- SHED 3: Casilla 1 (arriba izq) -->
+                  <g class="shed-group" data-shed="ratas_1" tabindex="0">
+                    <rect class="shed-shape" x="236" y="102" width="84" height="68" />
+                    <text class="shed-short-label" x="278" y="140" data-short-label="ratas_1">C1</text>
+                    <text class="shed-side-label" x="224" y="138" text-anchor="end" data-side-label="ratas_1">Casilla de Syngenta</text>
+                    <circle class="shed-count-bg" cx="310" cy="114" r="12" />
+                    <text class="shed-count-text" x="310" y="114" data-count="ratas_1">0</text>
+                  </g>
 
-                <!-- SHED 4: Galpón de las ratas 2 -->
-                <g class="shed-group" data-shed="ratas_2" tabindex="0">
-                  <rect class="shed-shape" x="150" y="190" width="76" height="66" />
-                  <text class="shed-label" x="188" y="228">Ratas 2</text>
-                  <text class="shed-label-small" x="140" y="227" text-anchor="end" data-side-label="ratas_2">Galpón de las ratas 2</text>
-                  <circle class="shed-count-bg" cx="216" cy="202" r="12" />
-                  <text class="shed-count-text" x="216" y="202" data-count="ratas_2">0</text>
-                </g>
+                  <!-- SHED 4: Casilla 2 (medio izq) -->
+                  <g class="shed-group" data-shed="ratas_2" tabindex="0">
+                    <rect class="shed-shape" x="236" y="188" width="84" height="68" />
+                    <text class="shed-short-label" x="278" y="226" data-short-label="ratas_2">C2</text>
+                    <text class="shed-side-label" x="224" y="224" text-anchor="end" data-side-label="ratas_2">Casilla de fertilizantes y semillas</text>
+                    <circle class="shed-count-bg" cx="310" cy="200" r="12" />
+                    <text class="shed-count-text" x="310" y="200" data-count="ratas_2">0</text>
+                  </g>
 
-                <!-- SHED 5: Galpón de las ratas 3 -->
-                <g class="shed-group" data-shed="ratas_3" tabindex="0">
-                  <rect class="shed-shape" x="150" y="274" width="76" height="66" />
-                  <text class="shed-label" x="188" y="312">Ratas 3</text>
-                  <text class="shed-label-small" x="140" y="311" text-anchor="end" data-side-label="ratas_3">Galpón de las ratas 3</text>
-                  <circle class="shed-count-bg" cx="216" cy="286" r="12" />
-                  <text class="shed-count-text" x="216" y="286" data-count="ratas_3">0</text>
-                </g>
+                  <!-- SHED 5: Casilla 3 (abajo izq) -->
+                  <g class="shed-group" data-shed="ratas_3" tabindex="0">
+                    <rect class="shed-shape" x="236" y="274" width="84" height="68" />
+                    <text class="shed-short-label" x="278" y="312" data-short-label="ratas_3">C3</text>
+                    <text class="shed-side-label" x="224" y="310" text-anchor="end" data-side-label="ratas_3">Casilla de productos</text>
+                    <circle class="shed-count-bg" cx="310" cy="286" r="12" />
+                    <text class="shed-count-text" x="310" y="286" data-count="ratas_3">0</text>
+                  </g>
 
-                <!-- SHED 6: Container -->
-                <g class="shed-group" data-shed="container" tabindex="0">
-                  <rect class="shed-shape" x="158" y="408" width="66" height="136" />
-                  <text class="shed-label" x="191" y="480" transform="rotate(-90 191 480)" data-label-line1="container">Container</text>
-                  <text class="shed-label-small" x="236" y="480" text-anchor="start" data-side-label="container">Container</text>
-                  <circle class="shed-count-bg" cx="214" cy="422" r="12" />
-                  <text class="shed-count-text" x="214" y="422" data-count="container">0</text>
-                </g>
-              </svg>
+                  <!-- SHED 6: Container (abajo de todo, sin etiqueta duplicada) -->
+                  <g class="shed-group" data-shed="container" tabindex="0">
+                    <rect class="shed-shape" x="244" y="404" width="68" height="140" />
+                    <text class="shed-label" x="278" y="478" transform="rotate(-90 278 478)" data-container-label="container">Container</text>
+                    <circle class="shed-count-bg" cx="302" cy="418" r="12" />
+                    <text class="shed-count-text" x="302" y="418" data-count="container">0</text>
+                  </g>
+                </svg>
+              </div>
+
+              <div class="map-legend">
+                <span class="legend-item">
+                  <span class="legend-swatch" style="background:rgba(250,204,21,0.28); border:2px solid #facc15;"></span>
+                  Seleccionado / Coincidencia
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch" style="background:rgba(194,135,90,0.2); border:2px solid #c2875a;"></span>
+                  Casa
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch" style="background:rgba(56,189,248,0.2); border:2px solid #38bdf8; border-radius:50%;"></span>
+                  Agua
+                </span>
+              </div>
+
+              <div id="shedChips" class="shed-chips"></div>
             </div>
+          </section>
 
-            <div class="map-legend">
-              <span class="legend-item">
-                <span class="legend-swatch" style="background:rgba(250,204,21,0.28); border:2px solid #facc15;"></span>
-                Seleccionado / Coincidencia
-              </span>
-              <span class="legend-item">
-                <span class="legend-swatch" style="background:rgba(194,135,90,0.2); border:2px solid #c2875a;"></span>
-                Casa
-              </span>
-              <span class="legend-item">
-                <span class="legend-swatch" style="background:rgba(56,189,248,0.2); border:2px solid #38bdf8; border-radius:50%;"></span>
-                Agua
-              </span>
+          <!-- LIST + PHOTOS PANEL -->
+          <section class="panel" id="listPanel">
+            <div class="panel-header">
+              <div style="min-width:0; flex:1;">
+                <h3 id="listPanelTitle">📦 Seleccioná un galpón</h3>
+                <div id="listPanelSub" class="list-header-sub">Tocá un galpón en el esquema para ver sus herramientas.</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <button id="btnShareCurrentShed" class="btn btn-secondary btn-xs hidden" type="button" title="Compartir link de este galpón">📤</button>
+                <button id="btnManageShedPhotos" class="btn btn-secondary btn-xs admin-only hidden" type="button">📷 Fotos</button>
+                <button id="btnAddInCurrentShed" class="btn btn-primary btn-xs admin-only hidden" type="button">＋ Agregar</button>
+              </div>
             </div>
-
-            <div id="shedChips" class="shed-chips"></div>
-          </div>
-        </section>
-
-        <!-- LIST + PHOTOS PANEL -->
-        <section class="panel" id="listPanel">
-          <div class="panel-header">
-            <div style="min-width:0; flex:1;">
-              <h3 id="listPanelTitle">📦 Seleccioná un galpón</h3>
-              <div id="listPanelSub" class="list-header-sub">Tocá un galpón en el esquema para ver sus herramientas.</div>
+            <div class="panel-body">
+              <div id="shedPhotosContainer" class="shed-photos-strip hidden"></div>
+              <div id="toolListContainer" class="tool-list"></div>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <button id="btnShareCurrentShed" class="btn btn-secondary btn-xs hidden" type="button" title="Compartir link de este galpón">📤</button>
-              <button id="btnManageShedPhotos" class="btn btn-secondary btn-xs admin-only hidden" type="button">📷 Fotos</button>
-              <button id="btnAddInCurrentShed" class="btn btn-primary btn-xs admin-only hidden" type="button">＋ Agregar</button>
-            </div>
-          </div>
-          <div class="panel-body">
-            <div id="shedPhotosContainer" class="shed-photos-strip hidden"></div>
-            <div id="toolListContainer" class="tool-list"></div>
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
     </main>
   </div>
@@ -1632,46 +1644,14 @@
             </div>
           </div>
 
+          <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+            Para las 3 casillas de la izquierda, podés elegir el <strong>Nombre completo</strong> (se ajusta solo en 2 renglones al costado) y la <strong>Etiqueta corta</strong> que aparece adentro del cuadradito (ej. C1, C2, C3 o sigla).
+          </p>
           <div id="shedsConfigFields"></div>
         </div>
         <div class="modal-footer">
           <button class="btn btn-secondary" type="button" data-close-modal="shedsModalBackdrop">Cancelar</button>
-          <button class="btn btn-primary" type="submit">Guardar nombres</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ================= MODAL: MAINTENANCE MODE (ADMIN) ================= -->
-  <div id="maintModalBackdrop" class="modal-backdrop hidden">
-    <div class="modal" style="max-width:460px;">
-      <div class="modal-header">
-        <h3>🛠️ Modo mantenimiento</h3>
-        <button class="icon-btn" type="button" data-close-modal="maintModalBackdrop">✕</button>
-      </div>
-      <form id="maintForm">
-        <div class="modal-body">
-          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
-            Si activás este interruptor, el resto del equipo verá el aviso de refacción en tiempo real mientras vos podés seguir entrando y trabajando normalmente.
-          </p>
-          <div class="form-group">
-            <label class="checkbox-row">
-              <input id="maintToggleInput" type="checkbox" />
-              <strong>Activar aviso de mantenimiento para usuarios</strong>
-            </label>
-          </div>
-          <div class="form-group">
-            <label for="maintTitleInput">Título del cartel</label>
-            <input id="maintTitleInput" class="input" type="text" value="Refaccionando app" required />
-          </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label for="maintMsgInput">Mensaje</label>
-            <textarea id="maintMsgInput" class="input" rows="2" required>En caso de emergencia contactarse con Seba.</textarea>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-secondary" type="button" data-close-modal="maintModalBackdrop">Cancelar</button>
-          <button class="btn btn-primary" type="submit">Guardar estado</button>
+          <button class="btn btn-primary" type="submit">Guardar cambios</button>
         </div>
       </form>
     </div>
@@ -1686,10 +1666,10 @@
       </div>
       <div class="modal-body">
         <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-          Al escanear cada código desde el celular, la app se abre directo en ese galpón (siempre pidiendo acceso autorizado).
+          Al escanear cada código desde el celular, la app se abre directo en ese galpón para consultar stock y registrar uso (siempre pidiendo acceso autorizado).
         </p>
         <div class="form-group" style="margin-bottom:8px;">
-          <label for="qrBaseUrlInput">URL base de los QRs (si estás probando en <code>v2.html</code>, podés apuntarlos ya a <code>index.html</code> o a tu dominio final)</label>
+          <label for="qrBaseUrlInput">URL base de los QRs (si estás probando en <code>v2.html</code>, ya sugiere el link principal)</label>
           <div style="display:flex; gap:8px;">
             <input id="qrBaseUrlInput" class="input" type="url" />
             <button id="btnRegenQr" class="btn btn-secondary btn-sm" type="button">Actualizar</button>
@@ -1787,13 +1767,14 @@
 
     // =========================================================================
 
+    // Nota: los IDs internos se conservan iguales a la V1 para mantener intactos todos los datos ya guardados en Firestore.
     const DEFAULT_SHEDS = [
-      { id: "galpon_abierto", name: "Galpón abierto", note: "Al lado de la casa" },
-      { id: "galpon_dron", name: "Galpón del dron (y de las ratas)", note: "Galpón grande central" },
-      { id: "ratas_1", name: "Galpón de las ratas 1", note: "Primero de arriba a abajo" },
-      { id: "ratas_2", name: "Galpón de las ratas 2", note: "Segundo de arriba a abajo" },
-      { id: "ratas_3", name: "Galpón de las ratas 3", note: "Tercero de arriba a abajo" },
-      { id: "container", name: "Container", note: "Sector inferior" }
+      { id: "galpon_abierto", slotLabel: "Galpón junto a la casa", name: "Galpón abierto", shortLabel: "Galpón abierto", note: "Al lado de la casa" },
+      { id: "galpon_dron", slotLabel: "Galpón grande central", name: "Galpón del dron", shortLabel: "Galpón del dron", note: "Galpón grande central" },
+      { id: "ratas_1", slotLabel: "Casilla 1 (arriba izq.)", name: "Casilla de Syngenta", shortLabel: "C1", note: "Casilla superior" },
+      { id: "ratas_2", slotLabel: "Casilla 2 (medio izq.)", name: "Casilla de fertilizantes y semillas", shortLabel: "C2", note: "Casilla central" },
+      { id: "ratas_3", slotLabel: "Casilla 3 (abajo izq.)", name: "Casilla de productos", shortLabel: "C3", note: "Casilla inferior" },
+      { id: "container", slotLabel: "Sector inferior", name: "Container", shortLabel: "Container", note: "Sector inferior" }
     ];
 
     const CATEGORY_MAP = {
@@ -1810,12 +1791,12 @@
       reparacion: { label: "En reparación", icon: "⚠️", cls: "status-rep" }
     };
 
-    // Capture deep-link parameters (?galpon=... or ?tool=...) before auth
+    // Deep-link params (?galpon=... o ?tool=...)
     const urlParams = new URLSearchParams(window.location.search);
     const initialDeepLink = {
       galpon: urlParams.get("galpon") || "",
       tool: urlParams.get("tool") || "",
-      applied: false
+      appliedGalpon: false
     };
 
     const state = {
@@ -1823,26 +1804,24 @@
       userProfileName: "",
       isRealAdmin: false,
       previewAsUser: false,
+      appEntered: false,
+      toolsLoadedFromServer: false,
       authMode: "login",
       sheds: structuredClone(DEFAULT_SHEDS),
-      settings: {
-        maintenanceMode: false,
-        maintenanceTitle: "Refaccionando app",
-        maintenanceMessage: "En caso de emergencia contactarse con Seba."
-      },
       tools: [],
-      photosById: {}, // { "galpon_abierto_1": { dataUrl, caption, shedId, slot }, "aerial_map": {...} }
+      photosById: {},
       users: [],
       logs: [],
       reports: [],
       selectedShedId: null,
-      deepLinkedToolId: null,
+      focusedToolId: initialDeepLink.tool || null,
       showAllMode: false,
       searchQuery: "",
-      quickFilter: "all", // all | en_uso | reparacion | low_stock
+      quickFilter: "all",
       categoryFilter: "all",
       lightboxZoom: 1,
-      unsubs: []
+      unsubUserDoc: null,
+      dataUnsubs: []
     };
 
     const canEdit = () => state.isRealAdmin && !state.previewAsUser;
@@ -1852,7 +1831,6 @@
       loading: $("loadingScreen"),
       auth: $("authScreen"),
       gate: $("gateScreen"),
-      maintenance: $("maintenanceScreen"),
       app: $("appRoot")
     };
 
@@ -1918,19 +1896,28 @@
     }
 
     function getShedById(id) {
-      return state.sheds.find((s) => s.id === id) || { id, name: id, note: "" };
+      return state.sheds.find((s) => s.id === id) || { id, name: id, shortLabel: id, note: "" };
     }
 
     function getCategoryInfo(catId) {
       return CATEGORY_MAP[catId] || CATEGORY_MAP.herramientas;
     }
 
-    function clearSubscriptions() {
-      state.unsubs.forEach((fn) => { if (typeof fn === "function") fn(); });
-      state.unsubs = [];
+    function clearDataSubscriptions() {
+      state.dataUnsubs.forEach((fn) => { if (typeof fn === "function") fn(); });
+      state.dataUnsubs = [];
+      state.appEntered = false;
     }
 
-    // Online / Offline indicator
+    function clearAllSubscriptions() {
+      clearDataSubscriptions();
+      if (typeof state.unsubUserDoc === "function") {
+        state.unsubUserDoc();
+        state.unsubUserDoc = null;
+      }
+    }
+
+    // Online / Offline badge
     function updateNetBadge() {
       const el = $("netIndicator");
       if (!el) return;
@@ -1971,7 +1958,7 @@
           localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
         });
       } catch (err) {
-        console.warn("Modo offline persistente no soportado en esta pestaña:", err);
+        console.warn("Caché persistente no disponible en esta pestaña:", err);
         db = getFirestore(app);
       }
       googleProvider = new GoogleAuthProvider();
@@ -2070,7 +2057,7 @@
     });
 
     async function handleLogout() {
-      clearSubscriptions();
+      clearAllSubscriptions();
       state.user = null;
       state.isRealAdmin = false;
       state.previewAsUser = false;
@@ -2088,8 +2075,6 @@
 
     $("btnLogout").addEventListener("click", handleLogout);
     $("btnGateLogout").addEventListener("click", handleLogout);
-    $("btnMaintLogout").addEventListener("click", handleLogout);
-    $("btnMaintRetry").addEventListener("click", () => location.reload());
     $("btnRefreshGate").addEventListener("click", () => {
       showToast("Verificando estado…");
       if (state.user) checkUserAccess(state.user);
@@ -2098,7 +2083,7 @@
     // ================= AUTH GATE & REALTIME SUBSCRIPTIONS =================
     function initAuthListener() {
       onAuthStateChanged(auth, async (user) => {
-        clearSubscriptions();
+        clearAllSubscriptions();
         if (!user) {
           state.user = null;
           state.isRealAdmin = false;
@@ -2122,7 +2107,7 @@
 
         if (isAdmin) {
           state.userProfileName = user.displayName || "Sebastián Báez";
-          if (!snap.exists() || snap.data().status !== "approved" || snap.data().role !== "admin") {
+          if (navigator.onLine && (!snap.exists() || snap.data().status !== "approved" || snap.data().role !== "admin")) {
             await setDoc(userRef, {
               email,
               displayName: state.userProfileName,
@@ -2149,25 +2134,22 @@
           state.userProfileName = snap.data().displayName || user.displayName || email.split("@")[0];
         }
 
-        const unsubUser = onSnapshot(userRef, (docSnap) => {
+        if (typeof state.unsubUserDoc === "function") state.unsubUserDoc();
+        state.unsubUserDoc = onSnapshot(userRef, (docSnap) => {
           const data = docSnap.data();
           const status = data?.status || "pending";
           if (data?.displayName) state.userProfileName = data.displayName;
 
           if (status === "approved") {
-            if (screens.app.classList.contains("hidden") && screens.maintenance.classList.contains("hidden")) {
-              enterApp();
-            }
+            if (!state.appEntered) enterApp();
           } else {
-            // Stop app listeners if revoked
-            const keepUserUnsub = state.unsubs[0];
-            state.unsubs.slice(1).forEach((fn) => fn && fn());
-            state.unsubs = keepUserUnsub ? [keepUserUnsub] : [];
+            clearDataSubscriptions();
             showGate(status, email);
           }
-        }, () => showGate("pending", email));
-
-        state.unsubs.push(unsubUser);
+        }, (err) => {
+          console.warn("Error leyendo estado de usuario:", err);
+          if (!state.appEntered) showGate("pending", email);
+        });
       } catch (err) {
         console.error("Error verificando acceso:", err);
         setAuthMsg("No se pudo conectar con Firestore. Verificá tu conexión o las Reglas publicadas.");
@@ -2195,26 +2177,13 @@
       showScreen("gate");
     }
 
-    function applyMaintenanceGate() {
-      const m = state.settings;
-      $("maintScreenTitle").textContent = m.maintenanceTitle || "Refaccionando app";
-      $("maintScreenMsg").textContent = m.maintenanceMessage || "En caso de emergencia contactarse con Seba.";
-
-      const shouldBlock = Boolean(m.maintenanceMode) && !canEdit();
-      if (shouldBlock) {
-        $("btnMaintExitPreview").classList.toggle("hidden", !state.isRealAdmin);
-        showScreen("maintenance");
-      } else if (!screens.maintenance.classList.contains("hidden")) {
-        showScreen("app");
-      }
-
-      $("maintAdminBanner").classList.toggle("hidden", !(Boolean(m.maintenanceMode) && canEdit()));
-    }
-
     function enterApp() {
+      if (state.appEntered) return;
+      state.appEntered = true;
       showScreen("app");
       updateRoleUI();
       subscribeData();
+      syncShedLabelsOnSvg();
       renderAll();
     }
 
@@ -2237,47 +2206,45 @@
         badge.textContent = "👁️ Usuario";
         badge.className = "role-pill role-user";
       }
-
-      applyMaintenanceGate();
     }
 
     function subscribeData() {
-      // 1. Settings (maintenance mode)
-      state.unsubs.push(onSnapshot(doc(db, "app_data", "settings"), (snap) => {
-        if (snap.exists()) {
-          state.settings = {
-            maintenanceMode: Boolean(snap.data().maintenanceMode),
-            maintenanceTitle: snap.data().maintenanceTitle || "Refaccionando app",
-            maintenanceMessage: snap.data().maintenanceMessage || "En caso de emergencia contactarse con Seba."
-          };
-        } else {
-          state.settings.maintenanceMode = false;
-        }
-        applyMaintenanceGate();
-      }));
+      clearDataSubscriptions();
+      state.appEntered = true;
 
-      // 2. Sheds names/notes
-      state.unsubs.push(onSnapshot(doc(db, "app_data", "sheds"), (snap) => {
+      // 1. Sheds names, shortLabels & notes
+      state.dataUnsubs.push(onSnapshot(doc(db, "app_data", "sheds"), (snap) => {
         if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
           const savedMap = new Map(snap.data().list.map((s) => [s.id, s]));
-          state.sheds = DEFAULT_SHEDS.map((def) => ({ ...def, ...(savedMap.get(def.id) || {}) }));
+          state.sheds = DEFAULT_SHEDS.map((def) => {
+            const saved = savedMap.get(def.id) || {};
+            return {
+              ...def,
+              ...saved,
+              slotLabel: def.slotLabel,
+              shortLabel: (saved.shortLabel && String(saved.shortLabel).trim()) ? String(saved.shortLabel).trim() : def.shortLabel
+            };
+          });
         } else {
           state.sheds = structuredClone(DEFAULT_SHEDS);
         }
+        applyGalponDeepLinkIfPending();
         syncShedLabelsOnSvg();
         renderAll();
-      }));
+      }, (err) => console.warn("Error leyendo sheds:", err)));
 
-      // 3. Tools
+      // 2. Tools
       const toolsQuery = query(collection(db, "tools"), orderBy("name"));
-      state.unsubs.push(onSnapshot(toolsQuery, (snapshot) => {
+      state.dataUnsubs.push(onSnapshot(toolsQuery, (snapshot) => {
         state.tools = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-        applyDeepLinkIfPending();
+        if (!snapshot.metadata.fromCache) {
+          state.toolsLoadedFromServer = true;
+        }
         renderAll();
-      }));
+      }, (err) => console.warn("Error leyendo tools:", err)));
 
-      // 4. Shed Photos + Aerial photo (separate docs in shed_photos)
-      state.unsubs.push(onSnapshot(collection(db, "shed_photos"), (snapshot) => {
+      // 3. Shed Photos + Aerial photo
+      state.dataUnsubs.push(onSnapshot(collection(db, "shed_photos"), (snapshot) => {
         const map = {};
         snapshot.docs.forEach((d) => { map[d.id] = { id: d.id, ...d.data() }; });
         state.photosById = map;
@@ -2286,62 +2253,140 @@
         if (!$("shedPhotosModalBackdrop").classList.contains("hidden")) {
           renderShedPhotosManager();
         }
-      }));
+      }, (err) => console.warn("Error leyendo fotos:", err)));
 
-      // 5. Activity Log (Bitácora)
+      // 4. Activity Log (Bitácora)
       const logQuery = query(collection(db, "activity_log"), orderBy("createdAt", "desc"), limit(60));
-      state.unsubs.push(onSnapshot(logQuery, (snapshot) => {
+      state.dataUnsubs.push(onSnapshot(logQuery, (snapshot) => {
         state.logs = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
         if (!$("logModalBackdrop").classList.contains("hidden")) {
           renderActivityLog();
         }
-      }));
+      }, (err) => console.warn("Error leyendo bitácora:", err)));
 
-      // 6. Admin-only: Users & Correction Reports
+      // 5. Admin-only: Users & Correction Reports
       if (state.isRealAdmin) {
-        state.unsubs.push(onSnapshot(collection(db, "users"), (snapshot) => {
+        state.dataUnsubs.push(onSnapshot(collection(db, "users"), (snapshot) => {
           state.users = snapshot.docs.map((d) => ({ uid: d.id, ...d.data() }));
           const pendingCount = state.users.filter((u) => u.status === "pending").length;
           const badge = $("pendingBadge");
           badge.textContent = pendingCount;
           badge.classList.toggle("hidden", pendingCount === 0);
           if (!$("usersModalBackdrop").classList.contains("hidden")) renderUsersModal();
-        }));
+        }, (err) => console.warn("Error leyendo usuarios:", err)));
 
         const repQuery = query(collection(db, "correction_reports"), orderBy("createdAt", "desc"), limit(100));
-        state.unsubs.push(onSnapshot(repQuery, (snapshot) => {
+        state.dataUnsubs.push(onSnapshot(repQuery, (snapshot) => {
           state.reports = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
           const openCount = state.reports.filter((r) => !r.resolved).length;
           const badge = $("reportsBadge");
           badge.textContent = openCount;
           badge.classList.toggle("hidden", openCount === 0);
           if (!$("reportsInboxBackdrop").classList.contains("hidden")) renderReportsInbox();
-        }));
+        }, (err) => console.warn("Error leyendo avisos:", err)));
       }
     }
 
-    function applyDeepLinkIfPending() {
-      if (initialDeepLink.applied) return;
-      if (initialDeepLink.tool) {
-        const found = state.tools.find((t) => t.id === initialDeepLink.tool);
-        if (found) {
-          initialDeepLink.applied = true;
-          state.selectedShedId = found.shedId;
-          state.deepLinkedToolId = found.id;
-          state.showAllMode = false;
-          setTimeout(() => {
-            const card = document.querySelector(`[data-tool-card="${found.id}"]`);
-            if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
-          }, 150);
-        }
-      } else if (initialDeepLink.galpon) {
+    function applyGalponDeepLinkIfPending() {
+      if (initialDeepLink.appliedGalpon || state.focusedToolId) return;
+      if (initialDeepLink.galpon) {
         const valid = state.sheds.find((s) => s.id === initialDeepLink.galpon);
         if (valid) {
-          initialDeepLink.applied = true;
+          initialDeepLink.appliedGalpon = true;
           state.selectedShedId = valid.id;
           state.showAllMode = false;
         }
       }
+    }
+
+    function exitFocusedToolView(openShedId = null) {
+      state.focusedToolId = null;
+      if (openShedId) {
+        state.selectedShedId = openShedId;
+        state.showAllMode = false;
+      }
+      try {
+        const clean = window.location.origin + window.location.pathname + (openShedId ? `?galpon=${encodeURIComponent(openShedId)}` : "");
+        window.history.replaceState({}, "", clean);
+      } catch {}
+      renderAll();
+    }
+
+    // ================= SVG MULTILINE LABEL WRAPPING =================
+    function splitTextIntoLines(text, maxChars, maxLines = 2) {
+      const clean = String(text || "").trim().replace(/\s+/g, " ");
+      if (!clean) return [""];
+      if (clean.length <= maxChars || maxLines <= 1) return [clean];
+
+      const words = clean.split(" ");
+      if (words.length === 1) return [clean];
+
+      if (maxLines === 2) {
+        let bestIdx = 1;
+        let bestScore = Infinity;
+        for (let i = 1; i < words.length; i++) {
+          const l1 = words.slice(0, i).join(" ");
+          const l2 = words.slice(i).join(" ");
+          const maxLen = Math.max(l1.length, l2.length);
+          const diff = Math.abs(l1.length - l2.length);
+          const score = maxLen * 2 + diff;
+          if (score < bestScore) {
+            bestScore = score;
+            bestIdx = i;
+          }
+        }
+        return [words.slice(0, bestIdx).join(" "), words.slice(bestIdx).join(" ")];
+      }
+
+      const lines = [];
+      let current = "";
+      for (const w of words) {
+        if (!current) current = w;
+        else if ((current + " " + w).length <= maxChars) current += " " + w;
+        else {
+          lines.push(current);
+          current = w;
+        }
+      }
+      if (current) lines.push(current);
+      if (lines.length > maxLines) {
+        return [...lines.slice(0, maxLines - 1), lines.slice(maxLines - 1).join(" ")];
+      }
+      return lines;
+    }
+
+    function setSvgMultilineText(el, text, centerY, maxChars, maxLines = 2, lineHeight = 16) {
+      if (!el) return;
+      const x = el.getAttribute("x") || "0";
+      const lines = splitTextIntoLines(text, maxChars, maxLines);
+      const startY = centerY - ((lines.length - 1) * lineHeight) / 2;
+      el.innerHTML = lines
+        .map((line, idx) => `<tspan x="${x}" y="${(startY + idx * lineHeight).toFixed(1)}">${escapeHtml(line)}</tspan>`)
+        .join("");
+    }
+
+    function syncShedLabelsOnSvg() {
+      const sideCenters = { ratas_1: 138, ratas_2: 224, ratas_3: 310 };
+      const shortCenters = { ratas_1: 140, ratas_2: 226, ratas_3: 312 };
+
+      state.sheds.forEach((s) => {
+        if (s.id === "galpon_abierto") {
+          const el = document.querySelector('[data-box-label="galpon_abierto"]');
+          setSvgMultilineText(el, s.name, 217, 11, 3, 17);
+        } else if (s.id === "galpon_dron") {
+          const el = document.querySelector('[data-box-label="galpon_dron"]');
+          setSvgMultilineText(el, s.name, 217, 20, 3, 18);
+        } else if (s.id === "container") {
+          const el = document.querySelector('[data-container-label="container"]');
+          if (el) el.textContent = s.name;
+        } else if (sideCenters[s.id]) {
+          const sideEl = document.querySelector(`[data-side-label="${s.id}"]`);
+          setSvgMultilineText(sideEl, s.name, sideCenters[s.id], 22, 2, 16);
+
+          const shortEl = document.querySelector(`[data-short-label="${s.id}"]`);
+          setSvgMultilineText(shortEl, s.shortLabel || s.id.toUpperCase(), shortCenters[s.id], 9, 2, 14);
+        }
+      });
     }
 
     // ================= FILTERING & SEARCH =================
@@ -2380,49 +2425,166 @@
       return { active, normQ, hasQuickFilter, matchingTools, matchingShedIds };
     }
 
-    // ================= RENDER ALL =================
-    function syncShedLabelsOnSvg() {
-      state.sheds.forEach((s) => {
-        const sideEl = document.querySelector(`[data-side-label="${s.id}"]`);
-        if (sideEl) sideEl.textContent = s.name;
-
-        const l1 = document.querySelector(`[data-label-line1="${s.id}"]`);
-        const l2 = document.querySelector(`[data-label-line2="${s.id}"]`);
-        if (s.id === "galpon_abierto" || s.id === "galpon_dron") {
-          const words = s.name.split(" ");
-          const mid = Math.ceil(words.length / 2);
-          if (l1) l1.textContent = words.slice(0, mid).join(" ");
-          if (l2) l2.textContent = words.slice(mid).join(" ");
-        } else if (s.id === "container" && l1) {
-          l1.textContent = s.name;
-        }
-      });
-    }
-
     function getShedPhotos(shedId) {
       return [1, 2, 3]
         .map((slot) => state.photosById[`${shedId}_${slot}`])
         .filter((p) => p && p.dataUrl);
     }
 
+    // ================= RENDER FOCUSED SHARED ITEM VIEW =================
+    function renderFocusedToolView() {
+      const view = $("focusedToolView");
+      const regular = $("regularMainView");
+
+      if (!state.focusedToolId) {
+        view.classList.add("hidden");
+        regular.classList.remove("hidden");
+        return false;
+      }
+
+      view.classList.remove("hidden");
+      regular.classList.add("hidden");
+
+      const tool = state.tools.find((t) => t.id === state.focusedToolId);
+
+      if (!tool) {
+        if (!state.toolsLoadedFromServer && navigator.onLine) {
+          view.innerHTML = `
+            <div class="focused-card" style="padding:36px; text-align:center;">
+              <div class="spinner"></div>
+              <p style="color:var(--muted);">Cargando ficha del elemento compartido…</p>
+            </div>
+          `;
+        } else {
+          view.innerHTML = `
+            <div class="focused-card" style="padding:28px; text-align:center;">
+              <span style="font-size:2.2rem; display:block; margin-bottom:10px;">🔎</span>
+              <h2 style="margin-bottom:6px;">Elemento no encontrado</h2>
+              <p style="color:var(--muted); margin-bottom:16px;">Puede que haya sido eliminado o que el enlace esté incompleto.</p>
+              <button class="btn btn-primary" type="button" data-exit-focus="">🗺️ Ir al mapa completo</button>
+            </div>
+          `;
+        }
+        return true;
+      }
+
+      const shed = getShedById(tool.shedId);
+      const cat = getCategoryInfo(tool.category);
+      const stInfo = STATUS_LABELS[tool.status] || STATUS_LABELS.disponible;
+      const qtyLabel = formatQtyUnit(tool);
+      const sinceTxt = tool.inUseSince ? formatDateTime(tool.inUseSince) : "";
+      const photos = getShedPhotos(tool.shedId);
+      const editable = canEdit();
+
+      let statusDetail = `${stInfo.icon} ${stInfo.label}`;
+      if (tool.status === "en_uso" && tool.inUseBy) {
+        statusDetail = `✋ En uso por ${tool.inUseBy}${sinceTxt ? ` (${sinceTxt})` : ""}`;
+      } else if (tool.status === "reparacion" && tool.inUseBy) {
+        statusDetail = `⚠️ En reparación (avisó ${tool.inUseBy}${sinceTxt ? ` · ${sinceTxt}` : ""})`;
+      }
+
+      const photosHtml = photos.length ? `
+        <div style="margin-top:14px;">
+          <div class="focused-stat-label" style="margin-bottom:8px;">📷 Fotos de referencia (${escapeHtml(shed.name)})</div>
+          <div class="shed-photos-strip" style="margin-bottom:0; padding-bottom:0; border-bottom:none;">
+            ${photos.map((p) => `
+              <div class="shed-photo-thumb" data-open-photo="${p.id}">
+                <img src="${p.dataUrl}" alt="${escapeHtml(p.caption || "Foto del galpón")}" />
+                <div class="shed-photo-caption">${escapeHtml(p.caption || `Foto ${p.slot}`)}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      view.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" type="button" data-exit-focus="${tool.shedId}">← Abrir galpón en el mapa</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-exit-focus="">🗺️ Ver todos los galpones</button>
+        </div>
+
+        <div class="focused-card">
+          <div class="focused-header">
+            <div style="min-width:0; flex:1;">
+              <div class="brand-badge">🎯 Ficha de elemento</div>
+              <h1 class="focused-title">${escapeHtml(tool.name)}</h1>
+            </div>
+            <span class="tag-pill ${stInfo.cls}" style="font-size:0.84rem; padding:5px 11px;">${escapeHtml(statusDetail)}</span>
+          </div>
+
+          <div class="focused-body">
+            <div class="focused-grid">
+              <div class="focused-stat">
+                <div class="focused-stat-label">📍 Galpón / Sector</div>
+                <div class="focused-stat-value" style="color:var(--yellow);">${escapeHtml(shed.name)}</div>
+                ${tool.locationTag ? `<div style="font-size:0.86rem; color:#e9d5ff; margin-top:4px;">📌 ${escapeHtml(tool.locationTag)}</div>` : ""}
+              </div>
+
+              <div class="focused-stat">
+                <div class="focused-stat-label">⚖️ Cantidad disponible</div>
+                <div class="focused-stat-value">${escapeHtml(qtyLabel)}</div>
+                ${tool.lowStock ? `<div style="margin-top:5px;"><span class="tag-pill tag-low">🛒 Queda poco (reponer)</span></div>` : ""}
+              </div>
+
+              <div class="focused-stat">
+                <div class="focused-stat-label">📂 Categoría</div>
+                <div class="focused-stat-value">${cat.icon} ${escapeHtml(cat.label)}</div>
+              </div>
+
+              <div class="focused-stat">
+                <div class="focused-stat-label">🔄 Disponibilidad</div>
+                <div class="focused-stat-value">${escapeHtml(statusDetail)}</div>
+              </div>
+            </div>
+
+            ${tool.notes ? `
+              <div>
+                <div class="focused-stat-label" style="margin-bottom:5px;">📝 Notas</div>
+                <div class="tool-notes" style="font-size:0.9rem;">${escapeHtml(tool.notes)}</div>
+              </div>
+            ` : ""}
+
+            ${photosHtml}
+          </div>
+
+          <div class="focused-footer">
+            <div class="tool-collab-btns">
+              <button class="btn btn-primary btn-sm" type="button" data-status-tool="${tool.id}">🔄 Cambiar estado</button>
+              <button class="btn btn-secondary btn-sm" type="button" data-report-tool="${tool.id}">💬 Avisar corrección</button>
+              <button class="btn btn-secondary btn-sm" type="button" data-share-tool="${tool.id}">📤 Compartir</button>
+            </div>
+            ${editable ? `
+              <div class="tool-admin-btns">
+                <button class="icon-btn" type="button" title="Mover de galpón" data-move-tool="${tool.id}">🚚</button>
+                <button class="icon-btn" type="button" title="Editar" data-edit-tool="${tool.id}">✏️</button>
+                <button class="icon-btn del" type="button" title="Eliminar" data-del-tool="${tool.id}">🗑️</button>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+
+      return true;
+    }
+
+    // ================= RENDER ALL =================
     function renderAll() {
+      if (renderFocusedToolView()) return;
+
       const evalRes = evaluateSearchAndFilters();
 
-      // Global counters
       $("totalToolsCount").textContent = state.tools.length;
       $("cntInUse").textContent = state.tools.filter((t) => t.status === "en_uso").length;
       $("cntRep").textContent = state.tools.filter((t) => t.status === "reparacion").length;
       $("cntLowStock").textContent = state.tools.filter((t) => t.lowStock).length;
       $("btnClearSearch").classList.toggle("hidden", !state.searchQuery);
 
-      // Counts per shed
       const countByShed = {};
       const matchCountByShed = {};
       state.sheds.forEach((s) => { countByShed[s.id] = 0; matchCountByShed[s.id] = 0; });
       state.tools.forEach((t) => { if (countByShed[t.shedId] !== undefined) countByShed[t.shedId]++; });
       evalRes.matchingTools.forEach((t) => { if (matchCountByShed[t.shedId] !== undefined) matchCountByShed[t.shedId]++; });
 
-      // Update SVG
       document.querySelectorAll(".shed-group").forEach((g) => {
         const shedId = g.dataset.shed;
         const isSelected = state.selectedShedId === shedId && !state.showAllMode;
@@ -2439,7 +2601,6 @@
         }
       });
 
-      // Update Shed quick chips
       $("shedChips").innerHTML = state.sheds.map((s) => {
         const isActive = state.selectedShedId === s.id && !state.showAllMode;
         const isMatch = evalRes.active && evalRes.matchingShedIds.has(s.id);
@@ -2452,7 +2613,6 @@
         `;
       }).join("");
 
-      // Status text
       const statusEl = $("searchStatusText");
       if (evalRes.active) {
         if (evalRes.matchingTools.length > 0) {
@@ -2605,8 +2765,7 @@
       }
 
       container.innerHTML = items.map((tool) => {
-        const isDeep = state.deepLinkedToolId === tool.id;
-        const isMatch = isDeep || (evalRes.active && toolMatchesFilters(tool) && toolMatchesText(tool, evalRes.normQ));
+        const isMatch = evalRes.active && toolMatchesFilters(tool) && toolMatchesText(tool, evalRes.normQ);
         const shed = getShedById(tool.shedId);
         const cat = getCategoryInfo(tool.category);
         const stInfo = STATUS_LABELS[tool.status] || STATUS_LABELS.disponible;
@@ -2621,7 +2780,7 @@
         }
 
         return `
-          <div class="tool-item ${isMatch ? "is-match" : ""} ${isDeep ? "is-deep-linked" : ""}" data-tool-card="${tool.id}">
+          <div class="tool-item ${isMatch ? "is-match" : ""}" data-tool-card="${tool.id}">
             <div class="tool-top-row">
               <div class="tool-title-block">
                 <div class="tool-name">${evalRes.normQ ? highlightText(tool.name, state.searchQuery) : escapeHtml(tool.name)}</div>
@@ -2642,7 +2801,7 @@
               <div class="tool-collab-btns">
                 <button class="btn btn-secondary btn-xs" type="button" data-status-tool="${tool.id}">🔄 Estado</button>
                 <button class="btn btn-secondary btn-xs" type="button" data-report-tool="${tool.id}">💬 Avisar</button>
-                <button class="btn btn-secondary btn-xs" type="button" data-share-tool="${tool.id}" title="Compartir por WhatsApp">📤</button>
+                <button class="btn btn-secondary btn-xs" type="button" data-share-tool="${tool.id}" title="Compartir ficha por WhatsApp">📤</button>
               </div>
               ${editable ? `
                 <div class="tool-admin-btns">
@@ -2657,11 +2816,10 @@
       }).join("");
     }
 
-    // ================= INTERACTIONS: MAP, FILTERS, SHARE =================
+    // ================= INTERACTIONS: MAP, FILTERS, SHARE, FOCUSED VIEW =================
     function selectShed(shedId) {
       state.showAllMode = false;
       state.selectedShedId = shedId;
-      state.deepLinkedToolId = null;
       renderAll();
       if (window.innerWidth <= 980) {
         $("listPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -2683,7 +2841,6 @@
     $("searchInput").addEventListener("input", (e) => {
       state.searchQuery = e.target.value;
       state.showAllMode = false;
-      state.deepLinkedToolId = null;
       if (state.searchQuery.trim()) state.selectedShedId = null;
       renderAll();
     });
@@ -2703,7 +2860,6 @@
       $("categoryFilter").value = "all";
       syncFilterPillClasses();
       state.selectedShedId = null;
-      state.deepLinkedToolId = null;
       state.showAllMode = true;
       renderAll();
     });
@@ -2724,7 +2880,6 @@
       btn.addEventListener("click", () => {
         state.quickFilter = btn.dataset.quickFilter;
         state.showAllMode = false;
-        state.deepLinkedToolId = null;
         if (state.quickFilter !== "all") state.selectedShedId = null;
         syncFilterPillClasses();
         renderAll();
@@ -2734,12 +2889,10 @@
     $("categoryFilter").addEventListener("change", (e) => {
       state.categoryFilter = e.target.value;
       state.showAllMode = false;
-      state.deepLinkedToolId = null;
       if (state.categoryFilter !== "all") state.selectedShedId = null;
       renderAll();
     });
 
-    // Share helper (WhatsApp / Web Share API + Clipboard fallback)
     async function shareLink(title, text, url) {
       if (navigator.share) {
         try {
@@ -2769,8 +2922,19 @@
       shareLink(`AMBAU · ${shed.name}`, `📍 ${shed.name} (Mapa de Herramientas AMBAU)`, url);
     });
 
-    // Tool list delegated clicks
-    $("toolListContainer").addEventListener("click", async (e) => {
+    async function handleToolCardActionClick(e) {
+      const exitFocus = e.target.closest("[data-exit-focus]");
+      if (exitFocus) {
+        exitFocusedToolView(exitFocus.dataset.exitFocus || null);
+        return;
+      }
+
+      const openPhoto = e.target.closest("[data-open-photo]");
+      if (openPhoto) {
+        openLightboxById(openPhoto.dataset.openPhoto);
+        return;
+      }
+
       const jump = e.target.closest("[data-jump-shed]");
       if (jump) { selectShed(jump.dataset.jumpShed); return; }
 
@@ -2794,8 +2958,9 @@
         if (tool) {
           const shed = getShedById(tool.shedId);
           const loc = tool.locationTag ? ` · ${tool.locationTag}` : "";
+          const st = STATUS_LABELS[tool.status] || STATUS_LABELS.disponible;
           const url = `${getCleanBaseUrl()}?tool=${encodeURIComponent(tool.id)}`;
-          shareLink(tool.name, `🛠️ ${tool.name} — ${shed.name}${loc}`, url);
+          shareLink(tool.name, `🛠️ ${tool.name} (${formatQtyUnit(tool)}) — ${shed.name}${loc} · ${st.label}`, url);
         }
         return;
       }
@@ -2823,13 +2988,17 @@
         if (confirm(`¿Eliminar "${tool.name}" de ${getShedById(tool.shedId).name}?`)) {
           try {
             await deleteDoc(doc(db, "tools", tool.id));
+            if (state.focusedToolId === tool.id) exitFocusedToolView(tool.shedId);
             showToast("Elemento eliminado");
           } catch (err) {
             alert("No se pudo eliminar: " + err.message);
           }
         }
       }
-    });
+    }
+
+    $("toolListContainer").addEventListener("click", handleToolCardActionClick);
+    $("focusedToolView").addEventListener("click", handleToolCardActionClick);
 
     // ================= COLLABORATIVE STATUS + BITÁCORA =================
     function openStatusModal(tool) {
@@ -2849,22 +3018,18 @@
       $("statusModalBackdrop").classList.remove("hidden");
     }
 
-    async function writeActivityLog(action, tool) {
-      try {
-        await addDoc(collection(db, "activity_log"), {
-          action,
-          toolId: tool.id,
-          toolName: tool.name,
-          shedId: tool.shedId,
-          shedName: getShedById(tool.shedId).name,
-          userName: state.userProfileName || state.user.displayName || state.user.email,
-          userEmail: state.user.email,
-          userUid: state.user.uid,
-          createdAt: serverTimestamp()
-        });
-      } catch (err) {
-        console.warn("No se pudo escribir en bitácora:", err);
-      }
+    function writeActivityLog(action, tool) {
+      return addDoc(collection(db, "activity_log"), {
+        action,
+        toolId: tool.id,
+        toolName: tool.name,
+        shedId: tool.shedId,
+        shedName: getShedById(tool.shedId).name,
+        userName: state.userProfileName || state.user.displayName || state.user.email,
+        userEmail: state.user.email,
+        userUid: state.user.uid,
+        createdAt: serverTimestamp()
+      }).catch((err) => console.warn("No se pudo escribir en bitácora:", err));
     }
 
     async function updateToolCollaborative(fields, logAction, toastMsg) {
@@ -2872,20 +3037,29 @@
       const tool = state.tools.find((t) => t.id === id);
       if (!tool) return;
 
-      // IMPORTANT: Only send keys permitted by Firestore Rules for approved users
       const payload = {
         ...fields,
         updatedAt: serverTimestamp(),
         updatedBy: state.user.email
       };
 
+      const writePromise = updateDoc(doc(db, "tools", id), payload);
+
+      if (!navigator.onLine) {
+        writeActivityLog(logAction, tool);
+        $("statusModalBackdrop").classList.add("hidden");
+        showToast(`${toastMsg} (offline · sincroniza al volver señal)`);
+        writePromise.catch((err) => console.warn("Error al sincronizar offline:", err));
+        return;
+      }
+
       try {
-        await updateDoc(doc(db, "tools", id), payload);
+        await writePromise;
         await writeActivityLog(logAction, tool);
         $("statusModalBackdrop").classList.add("hidden");
         showToast(toastMsg);
       } catch (err) {
-        alert("No se pudo actualizar el estado. Verificá que actualizaste las Reglas V2 en Firestore.\n\nDetalle: " + err.message);
+        alert("No se pudo actualizar el estado. Verificá que las Reglas V2 estén publicadas en Firestore.\n\nDetalle: " + err.message);
       }
     }
 
@@ -2969,7 +3143,7 @@
       $("logModalBackdrop").classList.remove("hidden");
     });
 
-    // ================= CORRECTION REPORTS (USER & ADMIN INBOX) =================
+    // ================= CORRECTION REPORTS =================
     function openReportModal(tool) {
       $("reportToolId").value = tool.id;
       $("reportToolLabel").textContent = `${tool.name} (${getShedById(tool.shedId).name})`;
@@ -2985,20 +3159,29 @@
       const tool = state.tools.find((t) => t.id === toolId);
       if (!tool || !msg) return;
 
+      const writePromise = addDoc(collection(db, "correction_reports"), {
+        toolId: tool.id,
+        toolName: tool.name,
+        shedId: tool.shedId,
+        shedName: getShedById(tool.shedId).name,
+        message: msg,
+        userUid: state.user.uid,
+        userEmail: state.user.email,
+        userName: state.userProfileName || state.user.displayName || state.user.email,
+        resolved: false,
+        createdAt: serverTimestamp()
+      });
+
+      if (!navigator.onLine) {
+        $("reportModalBackdrop").classList.add("hidden");
+        showToast("Aviso guardado offline · se enviará al volver la señal");
+        writePromise.catch((err) => console.warn(err));
+        return;
+      }
+
       $("btnSubmitReport").disabled = true;
       try {
-        await addDoc(collection(db, "correction_reports"), {
-          toolId: tool.id,
-          toolName: tool.name,
-          shedId: tool.shedId,
-          shedName: getShedById(tool.shedId).name,
-          message: msg,
-          userUid: state.user.uid,
-          userEmail: state.user.email,
-          userName: state.userProfileName || state.user.displayName || state.user.email,
-          resolved: false,
-          createdAt: serverTimestamp()
-        });
+        await writePromise;
         $("reportModalBackdrop").classList.add("hidden");
         showToast("Aviso enviado al administrador");
       } catch (err) {
@@ -3099,10 +3282,7 @@
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, width, height);
             let dataUrl = canvas.toDataURL("image/jpeg", quality);
-            // Keep strictly well under Firestore 1MB doc limit (~750KB base64 max)
-            if (dataUrl.length > 750000) {
-              dataUrl = canvas.toDataURL("image/jpeg", 0.6);
-            }
+            if (dataUrl.length > 750000) dataUrl = canvas.toDataURL("image/jpeg", 0.6);
             resolve(dataUrl);
           };
           img.src = reader.result;
@@ -3155,10 +3335,7 @@
       if (!canEdit() || !activePhotosShedId) return;
 
       const pickBtn = e.target.closest("[data-pick-slot]");
-      if (pickBtn) {
-        $(`photoFile_${pickBtn.dataset.pickSlot}`).click();
-        return;
-      }
+      if (pickBtn) { $(`photoFile_${pickBtn.dataset.pickSlot}`).click(); return; }
 
       const capBtn = e.target.closest("[data-save-cap]");
       if (capBtn) {
@@ -3203,7 +3380,6 @@
       }
     });
 
-    // Open photo lightbox from shed strip or aerial button
     $("shedPhotosContainer").addEventListener("click", (e) => {
       const thumb = e.target.closest("[data-open-photo]");
       if (thumb) openLightboxById(thumb.dataset.openPhoto);
@@ -3240,9 +3416,7 @@
     $("btnZoomIn").addEventListener("click", () => setLightboxZoom(state.lightboxZoom + 0.5));
     $("btnZoomOut").addEventListener("click", () => setLightboxZoom(state.lightboxZoom - 0.5));
     $("btnZoomReset").addEventListener("click", () => setLightboxZoom(1));
-    $("lightboxImg").addEventListener("click", () => {
-      setLightboxZoom(state.lightboxZoom > 1 ? 1 : 2);
-    });
+    $("lightboxImg").addEventListener("click", () => setLightboxZoom(state.lightboxZoom > 1 ? 1 : 2));
 
     // ================= ADMIN: ADD / EDIT / MOVE TOOL =================
     function populateShedSelect(selectEl, selectedId) {
@@ -3315,13 +3489,27 @@
 
       if (!payload.name) return;
 
+      const writePromise = id
+        ? updateDoc(doc(db, "tools", id), payload)
+        : addDoc(collection(db, "tools"), { ...payload, createdAt: serverTimestamp() });
+
+      if (!navigator.onLine) {
+        $("toolModalBackdrop").classList.add("hidden");
+        if (!id) {
+          state.selectedShedId = payload.shedId;
+          state.showAllMode = false;
+        }
+        showToast("Guardado offline · sincroniza al volver señal");
+        writePromise.catch((err) => console.warn(err));
+        return;
+      }
+
       $("btnSaveTool").disabled = true;
       try {
+        await writePromise;
         if (id) {
-          await updateDoc(doc(db, "tools", id), payload);
           showToast("Elemento actualizado");
         } else {
-          await addDoc(collection(db, "tools"), { ...payload, createdAt: serverTimestamp() });
           showToast(`Agregado en ${getShedById(payload.shedId).name}`);
           state.selectedShedId = payload.shedId;
           state.showAllMode = false;
@@ -3431,20 +3619,30 @@
       if (!canEdit()) return;
       $("aerialFileInput").value = "";
       $("btnDeleteAerial").classList.toggle("hidden", !state.photosById["aerial_map"]?.dataUrl);
-      $("shedsConfigFields").innerHTML = state.sheds.map((s) => `
-        <div class="row-card">
-          <div class="grid-2">
-            <div class="form-group" style="margin-bottom:0;">
-              <label>Nombre (${s.id})</label>
-              <input class="input" data-shed-name="${s.id}" value="${escapeHtml(s.name)}" required />
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label>Nota / referencia</label>
-              <input class="input" data-shed-note="${s.id}" value="${escapeHtml(s.note || "")}" />
+      $("shedsConfigFields").innerHTML = state.sheds.map((s) => {
+        const isSmallBox = ["ratas_1", "ratas_2", "ratas_3"].includes(s.id);
+        return `
+          <div class="row-card">
+            <div style="font-size:0.75rem; color:var(--yellow); font-weight:700; margin-bottom:7px;">${escapeHtml(s.slotLabel || s.id)}</div>
+            <div class="${isSmallBox ? "grid-3" : "grid-2"}">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Nombre completo</label>
+                <input class="input" data-shed-name="${s.id}" value="${escapeHtml(s.name)}" required />
+              </div>
+              ${isSmallBox ? `
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Etiqueta corta (en el cuadrado)</label>
+                  <input class="input" data-shed-short="${s.id}" value="${escapeHtml(s.shortLabel || "")}" maxlength="16" placeholder="Ej: C1, Syngenta" required />
+                </div>
+              ` : ""}
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Nota / referencia</label>
+                <input class="input" data-shed-note="${s.id}" value="${escapeHtml(s.note || "")}" />
+              </div>
             </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
       $("shedsModalBackdrop").classList.remove("hidden");
     });
 
@@ -3481,11 +3679,17 @@
     $("shedsForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!canEdit()) return;
-      const updated = state.sheds.map((s) => ({
-        ...s,
-        name: document.querySelector(`[data-shed-name="${s.id}"]`)?.value.trim() || s.name,
-        note: document.querySelector(`[data-shed-note="${s.id}"]`)?.value.trim() || ""
-      }));
+      const updated = state.sheds.map((s) => {
+        const nameVal = document.querySelector(`[data-shed-name="${s.id}"]`)?.value.trim() || s.name;
+        const shortEl = document.querySelector(`[data-shed-short="${s.id}"]`);
+        const noteVal = document.querySelector(`[data-shed-note="${s.id}"]`)?.value.trim() || "";
+        return {
+          id: s.id,
+          name: nameVal,
+          shortLabel: shortEl ? (shortEl.value.trim() || s.shortLabel) : nameVal,
+          note: noteVal
+        };
+      });
       try {
         await setDoc(doc(db, "app_data", "sheds"), { list: updated, updatedAt: serverTimestamp(), updatedBy: state.user.email });
         $("shedsModalBackdrop").classList.add("hidden");
@@ -3493,39 +3697,6 @@
       } catch (err) {
         alert("Error al guardar galpones: " + err.message);
       }
-    });
-
-    // ================= ADMIN: MAINTENANCE MODE =================
-    $("btnMaintModal").addEventListener("click", () => {
-      if (!canEdit()) return;
-      $("maintToggleInput").checked = Boolean(state.settings.maintenanceMode);
-      $("maintTitleInput").value = state.settings.maintenanceTitle || "Refaccionando app";
-      $("maintMsgInput").value = state.settings.maintenanceMessage || "En caso de emergencia contactarse con Seba.";
-      $("maintModalBackdrop").classList.remove("hidden");
-    });
-
-    $("maintForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!canEdit()) return;
-      try {
-        await setDoc(doc(db, "app_data", "settings"), {
-          maintenanceMode: $("maintToggleInput").checked,
-          maintenanceTitle: $("maintTitleInput").value.trim() || "Refaccionando app",
-          maintenanceMessage: $("maintMsgInput").value.trim() || "En caso de emergencia contactarse con Seba.",
-          updatedAt: serverTimestamp(),
-          updatedBy: state.user.email
-        }, { merge: true });
-        $("maintModalBackdrop").classList.add("hidden");
-        showToast($("maintToggleInput").checked ? "Modo mantenimiento ACTIVADO" : "Modo mantenimiento desactivado");
-      } catch (err) {
-        alert("Error guardando mantenimiento: " + err.message);
-      }
-    });
-
-    $("btnQuickDisableMaint").addEventListener("click", async () => {
-      if (!canEdit()) return;
-      await setDoc(doc(db, "app_data", "settings"), { maintenanceMode: false, updatedAt: serverTimestamp() }, { merge: true });
-      showToast("Modo mantenimiento desactivado");
     });
 
     // ================= ADMIN: PREVIEW AS USER =================
@@ -3536,13 +3707,11 @@
       renderAll();
     });
 
-    function exitPreview() {
+    $("btnExitPreview").addEventListener("click", () => {
       state.previewAsUser = false;
       updateRoleUI();
       renderAll();
-    }
-    $("btnExitPreview").addEventListener("click", exitPreview);
-    $("btnMaintExitPreview").addEventListener("click", exitPreview);
+    });
 
     // ================= QR GENERATOR & PRINT SHEET =================
     function makeQrSvg(urlText) {
@@ -3570,7 +3739,6 @@
     }
 
     $("btnQrModal").addEventListener("click", () => {
-      // Suggest index.html cleanly if currently testing on v2.html
       const current = getCleanBaseUrl();
       const suggested = current.endsWith("/v2.html") ? current.replace(/\/v2\.html$/, "/") : current;
       $("qrBaseUrlInput").value = suggested;
@@ -3721,7 +3889,7 @@
       showToast(`Se importaron ${added} elemento(s)`);
     });
 
-    // ================= EXPORT PDF A4 (FIXED COLUMNS + PROPER WORD WRAPPING) =================
+    // ================= EXPORT PDF A4 =================
     $("btnPrintPdf").addEventListener("click", () => {
       const today = new Date().toLocaleDateString("es-AR", {
         day: "2-digit", month: "2-digit", year: "numeric"
@@ -3733,7 +3901,7 @@
         el.setAttribute("stroke", "#1e293b");
         el.setAttribute("stroke-width", "3");
       });
-      svgClone.querySelectorAll("text").forEach((el) => {
+      svgClone.querySelectorAll("text, tspan").forEach((el) => {
         if (!el.classList.contains("shed-count-text")) el.setAttribute("fill", "#0f172a");
       });
 
