@@ -1,0 +1,3827 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AMBAU Map" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icono.png" />
+  <link rel="apple-touch-icon" href="./icono.png" />
+  <title>Mapa de Herramientas · AMBAU V2</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --yellow: #facc15;
+      --yellow-strong: #eab308;
+      --yellow-soft: rgba(250, 204, 21, 0.16);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --orange: #fb923c;
+      --orange-soft: rgba(251, 146, 60, 0.16);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.15);
+      --purple: #c084fc;
+      --house: #c2875a;
+      --radius: 14px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    /* ================= FULL-SCREEN STATES ================= */
+    .center-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at top right, rgba(250, 204, 21, 0.08), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(34, 197, 94, 0.08), transparent 45%),
+        var(--bg);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand-logo-img {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      background: #ecfbe4;
+      flex-shrink: 0;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--yellow-soft);
+      color: var(--yellow);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .card h1 { font-size: 1.45rem; margin-bottom: 6px; }
+    .card p.subtitle { color: var(--muted); font-size: 0.91rem; margin-bottom: 18px; }
+
+    .alert-box {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      border: 1px solid;
+      overflow-wrap: break-word;
+    }
+    .alert-error { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
+    .alert-warn { background: var(--yellow-soft); border-color: rgba(250, 204, 21, 0.45); color: #fef08a; }
+    .alert-info { background: var(--blue-soft); border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+    .alert-success { background: var(--green-soft); border-color: rgba(34, 197, 94, 0.45); color: #bbf7d0; }
+
+    /* ================= BUTTONS & FORMS ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary { background: var(--yellow); color: #0f172a; }
+    .btn-primary:hover { background: var(--yellow-strong); }
+
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #32435c; }
+
+    .btn-google { background: #ffffff; color: #0f172a; width: 100%; margin-bottom: 14px; }
+    .btn-google:hover { background: #f1f5f9; }
+
+    .btn-danger { background: var(--red-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+
+    .btn-success { background: var(--green-soft); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .btn-success:hover { background: rgba(34, 197, 94, 0.28); }
+
+    .btn-warn { background: var(--orange-soft); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.4); }
+    .btn-warn:hover { background: rgba(251, 146, 60, 0.28); }
+
+    .btn-link {
+      color: var(--blue);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 4px 0;
+    }
+    .btn-link:hover { text-decoration: underline; }
+
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-xs { padding: 4px 8px; font-size: 0.75rem; border-radius: 7px; }
+    .btn-full { width: 100%; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin: 13px 0;
+    }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .tab-btn { padding: 8px; border-radius: 8px; font-size: 0.86rem; font-weight: 600; color: var(--muted); }
+    .tab-btn.active { background: var(--surface-2); color: var(--text); }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+
+    .input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.18); }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .checkbox-row input { width: 17px; height: 17px; accent-color: var(--yellow); cursor: pointer; }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid var(--border);
+      border-top-color: var(--yellow);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .gate-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      margin-bottom: 14px;
+    }
+    .gate-pending { background: var(--yellow-soft); border: 1px solid rgba(250, 204, 21, 0.4); }
+    .gate-denied { background: var(--red-soft); border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    /* ================= BANNERS & TOPBAR ================= */
+    .top-banner {
+      padding: 8px 16px;
+      text-align: center;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .banner-preview { background: rgba(56, 189, 248, 0.18); border-bottom: 1px solid rgba(56, 189, 248, 0.4); color: #e0f2fe; }
+    .banner-maint { background: rgba(251, 146, 60, 0.2); border-bottom: 1px solid rgba(251, 146, 60, 0.45); color: #ffedd5; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+
+    .logo-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ecfbe4;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 900;
+      color: #15803d;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .topbar-title h2 { font-size: 1rem; line-height: 1.2; }
+    .topbar-title span { font-size: 0.76rem; color: var(--muted); display: block; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .role-admin { background: var(--yellow-soft); color: var(--yellow); border: 1px solid rgba(250, 204, 21, 0.4); }
+    .role-user { background: var(--blue-soft); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+
+    .badge-count {
+      background: var(--red);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* ================= MAIN WORKSPACE ================= */
+    .main-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .search-bar-wrap {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .search-input-box { position: relative; flex: 1; min-width: 230px; }
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 40px 11px 40px;
+      font-size: 0.96rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .search-input:focus { border-color: var(--yellow); box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.16); }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+    .search-clear:hover { color: var(--text); }
+
+    /* Quick Filters Bar */
+    .filters-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .filter-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .filter-pill:hover { color: var(--text); border-color: #64748b; }
+    .filter-pill.active {
+      background: var(--yellow-soft);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+    .filter-pill.active-orange {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: #fdba74;
+    }
+    .filter-pill.active-red {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    .filter-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    .filter-select:focus { border-color: var(--yellow); }
+
+    .search-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .search-status-highlight { color: var(--yellow); font-weight: 700; }
+
+    .net-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .net-online { color: #86efac; }
+    .net-offline { color: #fdba74; }
+
+    /* Two-column layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-header h3 { font-size: 0.98rem; display: flex; align-items: center; gap: 7px; }
+    .panel-body { padding: 14px; }
+
+    /* ================= SCHEMATIC MAP SVG ================= */
+    .map-stage {
+      background: #0b1220;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 8px;
+      position: relative;
+    }
+    #ambauMap { width: 100%; height: auto; display: block; user-select: none; }
+
+    .shed-group { cursor: pointer; transition: opacity 0.18s ease; }
+    .shed-shape {
+      fill: #182338;
+      stroke: #cbd5e1;
+      stroke-width: 4;
+      rx: 6;
+      ry: 6;
+      transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease, filter 0.2s ease;
+    }
+    .shed-group:hover .shed-shape { fill: #243451; stroke: #f8fafc; }
+    .shed-group.is-selected .shed-shape {
+      fill: rgba(250, 204, 21, 0.22);
+      stroke: var(--yellow);
+      stroke-width: 6;
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.65));
+    }
+    .shed-group.is-match .shed-shape {
+      fill: rgba(250, 204, 21, 0.28);
+      stroke: var(--yellow);
+      stroke-width: 6.5;
+      animation: shedPulse 1.4s ease-in-out infinite;
+    }
+    .shed-group.is-dimmed { opacity: 0.4; }
+    @keyframes shedPulse {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.55)); }
+      50% { filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.95)); }
+    }
+
+    .shed-label { fill: #f8fafc; font-size: 13px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+    .shed-label-small { fill: #e2e8f0; font-size: 11.5px; font-weight: 700; pointer-events: none; }
+    .shed-count-bg { fill: #0f172a; stroke: #475569; stroke-width: 1.5; }
+    .shed-group.is-match .shed-count-bg,
+    .shed-group.is-selected .shed-count-bg { fill: var(--yellow); stroke: #854d0e; }
+    .shed-count-text { fill: #cbd5e1; font-size: 11px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+    .shed-group.is-match .shed-count-text,
+    .shed-group.is-selected .shed-count-text { fill: #0f172a; }
+
+    .map-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-swatch { width: 13px; height: 13px; border-radius: 4px; display: inline-block; }
+
+    .shed-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .shed-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.77rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .shed-chip:hover { color: var(--text); border-color: #64748b; }
+    .shed-chip.active, .shed-chip.match { background: var(--yellow-soft); border-color: var(--yellow); color: var(--yellow); }
+
+    /* ================= SHED PHOTO STRIP (UP TO 3 PHOTOS) ================= */
+    .shed-photos-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .shed-photo-thumb {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      aspect-ratio: 4 / 3;
+      cursor: pointer;
+    }
+    .shed-photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+    .shed-photo-thumb:hover img { transform: scale(1.04); }
+    .shed-photo-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 4px 6px;
+      background: linear-gradient(transparent, rgba(2, 6, 23, 0.88));
+      font-size: 0.7rem;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= TOOL LIST & CARDS (CLEAN WRAPPING) ================= */
+    .list-header-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    .tool-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 600px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tool-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      min-width: 0;
+    }
+    .tool-item.is-match {
+      background: rgba(250, 204, 21, 0.13);
+      border: 2px solid var(--yellow);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.1);
+    }
+    .tool-item.is-deep-linked {
+      animation: shedPulse 1.5s ease-in-out 3;
+    }
+
+    .tool-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tool-title-block { flex: 1; min-width: 0; }
+
+    .tool-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+    .tool-item.is-match .tool-name { color: #fef08a; }
+
+    mark.hl {
+      background: var(--yellow);
+      color: #0f172a;
+      padding: 0 3px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+
+    .tool-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+      font-size: 0.75rem;
+    }
+
+    .tag-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+    .tag-qty { background: rgba(148, 163, 184, 0.16); color: #f8fafc; font-weight: 700; }
+    .tag-loc { background: rgba(192, 132, 252, 0.14); border-color: rgba(192, 132, 252, 0.35); color: #e9d5ff; }
+    .tag-shed { background: var(--yellow-soft); border-color: rgba(250, 204, 21, 0.4); color: var(--yellow); font-weight: 600; cursor: pointer; }
+    .tag-low { background: var(--orange-soft); border-color: rgba(251, 146, 60, 0.5); color: #fdba74; font-weight: 700; }
+
+    .status-ok { color: #86efac; border-color: rgba(34, 197, 94, 0.35); background: var(--green-soft); font-weight: 600; }
+    .status-use { color: #fde047; border-color: rgba(250, 204, 21, 0.45); background: var(--yellow-soft); font-weight: 700; }
+    .status-rep { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); background: var(--red-soft); font-weight: 700; }
+
+    /* FIX V2: Notes wrap strictly inside card on multiple lines without cutting words mid-letter */
+    .tool-notes {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.65);
+      border-left: 3px solid var(--border);
+      padding: 6px 9px;
+      border-radius: 0 8px 8px 0;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      word-break: normal;
+      line-height: 1.45;
+    }
+
+    .tool-footer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(51, 65, 85, 0.75);
+    }
+
+    .tool-collab-btns, .tool-admin-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.86rem;
+    }
+    .icon-btn:hover { background: #334155; color: #fff; }
+    .icon-btn.del:hover { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+    .empty-state .emoji { font-size: 1.9rem; margin-bottom: 6px; display: block; }
+
+    /* ================= MODALS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .modal-lg { max-width: 740px; }
+    .modal-xl { max-width: 920px; }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-body { padding: 16px 18px; overflow-y: auto; }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .row-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+    }
+    .user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .user-info strong { display: block; font-size: 0.91rem; }
+    .user-info span { font-size: 0.78rem; color: var(--muted); }
+
+    .user-status-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 5px;
+      text-transform: uppercase;
+    }
+    .st-pending { background: var(--yellow-soft); color: var(--yellow); }
+    .st-approved { background: var(--green-soft); color: #86efac; }
+    .st-denied { background: var(--red-soft); color: #fca5a5; }
+    .st-admin { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* Lightbox with Zoom */
+    .lightbox-stage {
+      background: #020617;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: auto;
+      max-height: 66vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+      position: relative;
+    }
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 64vh;
+      object-fit: contain;
+      transition: transform 0.2s ease;
+      transform-origin: center center;
+      cursor: zoom-in;
+      display: block;
+    }
+    .lightbox-stage.zoomed {
+      display: block;
+      text-align: center;
+    }
+    .lightbox-stage.zoomed img {
+      max-width: none;
+      max-height: none;
+      cursor: zoom-out;
+    }
+
+    /* QR Grid preview */
+    .qr-grid-preview {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .qr-card-preview {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      border: 2px solid #cbd5e1;
+    }
+    .qr-card-preview h4 { font-size: 0.9rem; margin-bottom: 6px; min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
+    .qr-svg-wrap svg { width: 138px; height: 138px; display: block; margin: 0 auto; }
+    .qr-card-preview small { display: block; font-size: 0.68rem; color: #475569; margin-top: 5px; word-break: break-all; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--yellow);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      z-index: 250;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    /* ================= PRINT / PDF VIEWS (INVENTORY & QR) ================= */
+    #printSection, #printQrSection { display: none; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: #fff !important; color: #111 !important; }
+      #appRoot, #authScreen, #gateScreen, #maintenanceScreen, #loadingScreen, .modal-backdrop, .toast {
+        display: none !important;
+      }
+
+      body.print-mode-inventory #printSection { display: block !important; }
+      body.print-mode-qr #printQrSection { display: block !important; }
+
+      .print-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+      }
+      .print-map-box {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 8px;
+        margin-bottom: 14px;
+        background: #f8fafc;
+      }
+      .print-map-box svg { width: 100%; height: auto; max-height: 230px; }
+
+      .print-lowstock-box {
+        border: 1px solid #fb923c;
+        background: #fff7ed;
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin-bottom: 14px;
+        font-size: 11px;
+        page-break-inside: avoid;
+      }
+
+      .print-shed-block { margin-bottom: 14px; page-break-inside: avoid; }
+      .print-shed-title {
+        background: #fef08a;
+        border-left: 4px solid #ca8a04;
+        padding: 5px 10px;
+        font-weight: 700;
+        font-size: 12.5px;
+        margin-bottom: 5px;
+      }
+
+      /* FIX V2: Fixed columns + proper word wrapping respecting spelling */
+      .print-table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        font-size: 10.5px;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #cbd5e1;
+        padding: 5px 6px;
+        text-align: left;
+        vertical-align: top;
+        white-space: pre-wrap;
+        overflow-wrap: break-word;
+        word-break: normal;
+        hyphens: auto;
+      }
+      .print-table th { background: #f1f5f9; font-weight: 700; }
+      .col-name { width: 25%; }
+      .col-qty { width: 10%; text-align: center !important; }
+      .col-cat { width: 13%; }
+      .col-status { width: 19%; }
+      .col-notes { width: 33%; }
+
+      /* QR Print Sheet (2 x 3 cards on A4) */
+      .print-qr-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10mm;
+      }
+      .print-qr-card {
+        border: 2px dashed #334155;
+        border-radius: 10px;
+        padding: 8mm 6mm;
+        text-align: center;
+        page-break-inside: avoid;
+      }
+      .print-qr-brand {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #15803d;
+        margin-bottom: 3px;
+      }
+      .print-qr-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 8px;
+      }
+      .print-qr-code svg {
+        width: 44mm;
+        height: 44mm;
+        display: block;
+        margin: 0 auto 6px;
+      }
+      .print-qr-foot {
+        font-size: 9px;
+        color: #475569;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 1. LOADING SCREEN ================= -->
+  <section id="loadingScreen" class="center-screen">
+    <div class="card" style="text-align:center;">
+      <div class="spinner"></div>
+      <h1 style="font-size:1.15rem;">Conectando con AMBAU…</h1>
+      <p class="subtitle" style="margin-bottom:0;">Verificando sesión, permisos y caché offline.</p>
+    </div>
+  </section>
+
+  <!-- ================= 2. AUTH SCREEN ================= -->
+  <section id="authScreen" class="center-screen hidden">
+    <div class="card">
+      <div class="brand-row">
+        <img class="brand-logo-img" src="./icono.png" alt="Logo AMBAU" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-badge">🛠️ AMBAU · Versión 2</div>
+          <h1 style="margin-top:4px; margin-bottom:0;">Mapa de Herramientas</h1>
+        </div>
+      </div>
+      <p class="subtitle">Iniciá sesión para consultar herramientas, estados y galpones.</p>
+
+      <div id="configWarning" class="alert-box alert-warn hidden">
+        <strong>Falta pegar tus claves de Firebase:</strong> abrí este archivo en VS Code y reemplazá el bloque <code>firebaseConfig</code> al principio del <code>&lt;script&gt;</code>.
+      </div>
+
+      <div id="authError" class="alert-box alert-error hidden"></div>
+      <div id="authSuccess" class="alert-box alert-success hidden"></div>
+
+      <button id="btnGoogleLogin" class="btn btn-google" type="button">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+        </svg>
+        Continuar con Google
+      </button>
+
+      <div class="divider">o con correo y contraseña</div>
+
+      <div class="tabs">
+        <button id="tabLogin" class="tab-btn active" type="button">Iniciar sesión</button>
+        <button id="tabRegister" class="tab-btn" type="button">Crear cuenta</button>
+      </div>
+
+      <form id="authForm">
+        <div id="registerNameWrap" class="form-group hidden">
+          <label for="authName">Nombre y apellido</label>
+          <input id="authName" class="input" type="text" placeholder="Ej: Juan Pérez" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label for="authEmail">Correo electrónico</label>
+          <input id="authEmail" class="input" type="email" placeholder="nombre@correo.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="authPass">Contraseña</label>
+          <input id="authPass" class="input" type="password" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="current-password" />
+        </div>
+        <div id="forgotPassRow" style="text-align:right; margin-top:-6px; margin-bottom:12px;">
+          <button id="btnForgotPassword" class="btn-link" type="button">¿Olvidaste tu contraseña?</button>
+        </div>
+        <button id="btnAuthSubmit" class="btn btn-primary btn-full" type="submit">Entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= 3. PENDING / DENIED GATE SCREEN ================= -->
+  <section id="gateScreen" class="center-screen hidden">
+    <div class="card">
+      <div id="gateIcon" class="gate-icon gate-pending">⏳</div>
+      <h1 id="gateTitle">Cuenta pendiente de aceptación</h1>
+      <p id="gateMessage" class="subtitle">
+        Tu solicitud quedó registrada. Apenas el administrador de AMBAU apruebe tu cuenta, esta pantalla se abrirá automáticamente.
+      </p>
+      <div class="alert-box alert-info" style="font-size:0.84rem;">
+        Sesión iniciada como: <strong id="gateUserEmail">-</strong>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="btnRefreshGate" class="btn btn-secondary" style="flex:1;" type="button">🔄 Verificar estado</button>
+        <button id="btnGateLogout" class="btn btn-danger" style="flex:1;" type="button">Cerrar sesión</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3B. MAINTENANCE MODE SCREEN ================= -->
+  <section id="maintenanceScreen" class="center-screen hidden">
+    <div class="card" style="text-align:center;">
+      <div class="gate-icon gate-pending" style="margin:0 auto 14px;">🛠️</div>
+      <div class="brand-badge" style="margin-bottom:10px;">Mapa de Herramientas · AMBAU</div>
+      <h1 id="maintScreenTitle" style="color:var(--yellow);">Refaccionando app</h1>
+      <p id="maintScreenMsg" class="subtitle" style="color:#e2e8f0; margin-top:8px;">
+        En caso de emergencia contactarse con Seba.
+      </p>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button id="btnMaintRetry" class="btn btn-primary" type="button">🔄 Reintentar</button>
+        <button id="btnMaintExitPreview" class="btn btn-secondary hidden" type="button">⚡ Volver a modo Admin</button>
+        <button id="btnMaintLogout" class="btn btn-danger" type="button">Cerrar sesión</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. MAIN APPLICATION ================= -->
+  <div id="appRoot" class="hidden">
+    <div id="maintAdminBanner" class="top-banner banner-maint hidden">
+      <span>🛠️ <strong>Modo mantenimiento ACTIVO</strong>: el equipo ve el aviso de refacción mientras vos podés seguir editando.</span>
+      <button id="btnQuickDisableMaint" class="btn btn-warn btn-xs" type="button">Desactivar ahora</button>
+    </div>
+
+    <div id="previewBanner" class="top-banner banner-preview hidden">
+      <span>👁️ Estás probando la <strong>vista de usuario aprobado</strong> (puede marcar estado y avisar correcciones, pero no editar ni borrar).</span>
+      <button id="btnExitPreview" class="btn btn-primary btn-xs" type="button">Volver a modo Admin</button>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <div class="logo-box">
+            <img src="./icono.png" alt="AMBAU" onerror="this.remove(); this.parentElement.textContent='A';" />
+          </div>
+          <div class="topbar-title">
+            <h2>Mapa de Herramientas · AMBAU</h2>
+            <span id="topbarUserLabel">Conectado</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="roleBadge" class="role-pill role-user">Usuario</span>
+
+          <!-- Admin-only controls -->
+          <button id="btnAddToolTop" class="btn btn-primary btn-sm admin-only hidden" type="button">＋ Agregar</button>
+          <button id="btnReportsModal" class="btn btn-secondary btn-sm admin-only hidden" type="button">
+            📩 Avisos <span id="reportsBadge" class="badge-count hidden">0</span>
+          </button>
+          <button id="btnUsersModal" class="btn btn-secondary btn-sm admin-only hidden" type="button">
+            👥 Usuarios <span id="pendingBadge" class="badge-count hidden">0</span>
+          </button>
+          <button id="btnShedsModal" class="btn btn-secondary btn-sm admin-only hidden" type="button">🏷️ Galpones</button>
+          <button id="btnMaintModal" class="btn btn-secondary btn-sm admin-only hidden" type="button" title="Modo mantenimiento">🛠️ Mant.</button>
+          <button id="btnDataModal" class="btn btn-secondary btn-sm admin-only hidden" type="button" title="Importar o exportar CSV">📥 CSV</button>
+          <button id="btnTogglePreview" class="btn btn-secondary btn-sm admin-only hidden" type="button" title="Ver como usuario común">👁️ Vista</button>
+
+          <!-- All approved users -->
+          <button id="btnLogModal" class="btn btn-secondary btn-sm" type="button">📜 Bitácora</button>
+          <button id="btnQrModal" class="btn btn-secondary btn-sm" type="button">📱 QRs</button>
+          <button id="btnPrintPdf" class="btn btn-secondary btn-sm" type="button">📄 PDF</button>
+          <button id="btnLogout" class="btn btn-danger btn-sm" type="button">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Search bar -->
+      <div class="search-bar-wrap">
+        <div class="search-input-box">
+          <span class="search-icon">🔍</span>
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="Buscar herramienta, insumo, ubicación, persona o palabra clave…"
+            autocomplete="off"
+          />
+          <button id="btnClearSearch" class="search-clear hidden" type="button" aria-label="Limpiar búsqueda">✕</button>
+        </div>
+        <button id="btnShowAllTools" class="btn btn-secondary" type="button">
+          📋 Todo (<span id="totalToolsCount">0</span>)
+        </button>
+      </div>
+
+      <!-- Quick filters -->
+      <div class="filters-bar">
+        <button class="filter-pill active" type="button" data-quick-filter="all">Todos</button>
+        <button class="filter-pill" type="button" data-quick-filter="en_uso">
+          ✋ En uso (<span id="cntInUse">0</span>)
+        </button>
+        <button class="filter-pill" type="button" data-quick-filter="reparacion">
+          ⚠️ Reparación (<span id="cntRep">0</span>)
+        </button>
+        <button class="filter-pill" type="button" data-quick-filter="low_stock">
+          🛒 Queda poco (<span id="cntLowStock">0</span>)
+        </button>
+        <select id="categoryFilter" class="filter-select" aria-label="Filtrar por categoría">
+          <option value="all">📂 Todas las categorías</option>
+          <option value="herramientas">🔧 Herramientas</option>
+          <option value="insumos">🧪 Insumos</option>
+          <option value="dron_medicion">🚁 Dron / Medición</option>
+          <option value="repuestos">⚙️ Repuestos</option>
+          <option value="otros">📦 Otros</option>
+        </select>
+      </div>
+
+      <div class="search-status-bar">
+        <span id="searchStatusText">Tocá un galpón en el esquema o buscá en la lupa.</span>
+        <span id="netIndicator" class="net-badge net-online">● En línea (offline listo)</span>
+      </div>
+
+      <!-- Workspace: Map + List -->
+      <div class="workspace">
+        <!-- MAP PANEL -->
+        <section class="panel">
+          <div class="panel-header">
+            <h3>🗺️ Esquema de galpones</h3>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button id="btnViewAerial" class="btn btn-secondary btn-xs hidden" type="button">📷 Foto aérea</button>
+              <span style="font-size:0.76rem; color:var(--muted);">V2</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="map-stage">
+              <svg id="ambauMap" viewBox="0 0 960 580" role="img" aria-label="Esquema interactivo de galpones de AMBAU">
+                <defs>
+                  <pattern id="gridPattern" width="32" height="32" patternUnits="userSpaceOnUse">
+                    <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1"/>
+                  </pattern>
+                </defs>
+
+                <rect x="0" y="0" width="960" height="580" fill="url(#gridPattern)" rx="10" />
+
+                <!-- Reference: CASA -->
+                <g id="ref-casa" pointer-events="none">
+                  <polygon
+                    points="770,76 902,166 852,306 688,306 638,166"
+                    fill="rgba(194, 135, 90, 0.14)"
+                    stroke="#c2875a"
+                    stroke-width="4"
+                    stroke-linejoin="round"
+                  />
+                  <text x="770" y="196" fill="#e6b893" font-size="18" font-weight="800" text-anchor="middle">CASA</text>
+                  <text x="770" y="218" fill="#94a3b8" font-size="11" text-anchor="middle">(Referencia)</text>
+                </g>
+
+                <!-- Reference: AGUA -->
+                <g id="ref-agua" pointer-events="none">
+                  <circle cx="892" cy="362" r="28" fill="rgba(56, 189, 248, 0.16)" stroke="#38bdf8" stroke-width="4" />
+                  <text x="892" y="367" fill="#7dd3fc" font-size="18" text-anchor="middle">💧</text>
+                  <text x="892" y="408" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle">Agua</text>
+                </g>
+
+                <!-- SHED 1: Galpón abierto -->
+                <g class="shed-group" data-shed="galpon_abierto" tabindex="0">
+                  <rect class="shed-shape" x="506" y="140" width="102" height="156" />
+                  <text class="shed-label" x="557" y="205" data-label-line1="galpon_abierto">Galpón</text>
+                  <text class="shed-label" x="557" y="223" data-label-line2="galpon_abierto">abierto</text>
+                  <circle class="shed-count-bg" cx="594" cy="156" r="14" />
+                  <text class="shed-count-text" x="594" y="156" data-count="galpon_abierto">0</text>
+                </g>
+
+                <!-- SHED 2: Galpón del dron (y de las ratas) -->
+                <g class="shed-group" data-shed="galpon_dron" tabindex="0">
+                  <rect class="shed-shape" x="282" y="140" width="200" height="156" />
+                  <text class="shed-label" x="382" y="204" data-label-line1="galpon_dron">Galpón del dron</text>
+                  <text class="shed-label" x="382" y="224" data-label-line2="galpon_dron">(y de las ratas)</text>
+                  <circle class="shed-count-bg" cx="466" cy="156" r="14" />
+                  <text class="shed-count-text" x="466" y="156" data-count="galpon_dron">0</text>
+                </g>
+
+                <!-- SHED 3: Galpón de las ratas 1 -->
+                <g class="shed-group" data-shed="ratas_1" tabindex="0">
+                  <rect class="shed-shape" x="150" y="106" width="76" height="66" />
+                  <text class="shed-label" x="188" y="144">Ratas 1</text>
+                  <text class="shed-label-small" x="140" y="143" text-anchor="end" data-side-label="ratas_1">Galpón de las ratas 1</text>
+                  <circle class="shed-count-bg" cx="216" cy="118" r="12" />
+                  <text class="shed-count-text" x="216" y="118" data-count="ratas_1">0</text>
+                </g>
+
+                <!-- SHED 4: Galpón de las ratas 2 -->
+                <g class="shed-group" data-shed="ratas_2" tabindex="0">
+                  <rect class="shed-shape" x="150" y="190" width="76" height="66" />
+                  <text class="shed-label" x="188" y="228">Ratas 2</text>
+                  <text class="shed-label-small" x="140" y="227" text-anchor="end" data-side-label="ratas_2">Galpón de las ratas 2</text>
+                  <circle class="shed-count-bg" cx="216" cy="202" r="12" />
+                  <text class="shed-count-text" x="216" y="202" data-count="ratas_2">0</text>
+                </g>
+
+                <!-- SHED 5: Galpón de las ratas 3 -->
+                <g class="shed-group" data-shed="ratas_3" tabindex="0">
+                  <rect class="shed-shape" x="150" y="274" width="76" height="66" />
+                  <text class="shed-label" x="188" y="312">Ratas 3</text>
+                  <text class="shed-label-small" x="140" y="311" text-anchor="end" data-side-label="ratas_3">Galpón de las ratas 3</text>
+                  <circle class="shed-count-bg" cx="216" cy="286" r="12" />
+                  <text class="shed-count-text" x="216" y="286" data-count="ratas_3">0</text>
+                </g>
+
+                <!-- SHED 6: Container -->
+                <g class="shed-group" data-shed="container" tabindex="0">
+                  <rect class="shed-shape" x="158" y="408" width="66" height="136" />
+                  <text class="shed-label" x="191" y="480" transform="rotate(-90 191 480)" data-label-line1="container">Container</text>
+                  <text class="shed-label-small" x="236" y="480" text-anchor="start" data-side-label="container">Container</text>
+                  <circle class="shed-count-bg" cx="214" cy="422" r="12" />
+                  <text class="shed-count-text" x="214" y="422" data-count="container">0</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="map-legend">
+              <span class="legend-item">
+                <span class="legend-swatch" style="background:rgba(250,204,21,0.28); border:2px solid #facc15;"></span>
+                Seleccionado / Coincidencia
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch" style="background:rgba(194,135,90,0.2); border:2px solid #c2875a;"></span>
+                Casa
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch" style="background:rgba(56,189,248,0.2); border:2px solid #38bdf8; border-radius:50%;"></span>
+                Agua
+              </span>
+            </div>
+
+            <div id="shedChips" class="shed-chips"></div>
+          </div>
+        </section>
+
+        <!-- LIST + PHOTOS PANEL -->
+        <section class="panel" id="listPanel">
+          <div class="panel-header">
+            <div style="min-width:0; flex:1;">
+              <h3 id="listPanelTitle">📦 Seleccioná un galpón</h3>
+              <div id="listPanelSub" class="list-header-sub">Tocá un galpón en el esquema para ver sus herramientas.</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button id="btnShareCurrentShed" class="btn btn-secondary btn-xs hidden" type="button" title="Compartir link de este galpón">📤</button>
+              <button id="btnManageShedPhotos" class="btn btn-secondary btn-xs admin-only hidden" type="button">📷 Fotos</button>
+              <button id="btnAddInCurrentShed" class="btn btn-primary btn-xs admin-only hidden" type="button">＋ Agregar</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="shedPhotosContainer" class="shed-photos-strip hidden"></div>
+            <div id="toolListContainer" class="tool-list"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MODAL: ADD / EDIT TOOL (ADMIN) ================= -->
+  <div id="toolModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="toolModalTitle">Agregar herramienta</h3>
+        <button class="icon-btn" type="button" data-close-modal="toolModalBackdrop">✕</button>
+      </div>
+      <form id="toolForm">
+        <div class="modal-body">
+          <input type="hidden" id="toolEditId" />
+
+          <div class="form-group">
+            <label for="toolName">Nombre de la herramienta / insumo *</label>
+            <input id="toolName" class="input" type="text" placeholder="Ej: Llave francesa 12&quot;, Gasoil, Herbicida, Taladro…" required />
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="toolShed">Galpón *</label>
+              <select id="toolShed" class="input" required></select>
+            </div>
+            <div class="form-group">
+              <label for="toolLocationTag">Ubicación interna (opcional)</label>
+              <input id="toolLocationTag" class="input" type="text" placeholder="Ej: Estante 2, Caja roja, Pared der." />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="toolQty">Cantidad</label>
+              <input id="toolQty" class="input" type="number" min="0" step="any" value="1" />
+            </div>
+            <div class="form-group">
+              <label for="toolUnit">Unidad</label>
+              <select id="toolUnit" class="input">
+                <option value="u.">u. (unidades)</option>
+                <option value="kg">kg</option>
+                <option value="g">g</option>
+                <option value="L">L (litros)</option>
+                <option value="mL">mL</option>
+                <option value="m">m (metros)</option>
+                <option value="cajas">cajas</option>
+                <option value="bolsas">bolsas</option>
+                <option value="rollos">rollos</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="toolCategory">Categoría</label>
+              <select id="toolCategory" class="input">
+                <option value="herramientas">🔧 Herramientas</option>
+                <option value="insumos">🧪 Insumos</option>
+                <option value="dron_medicion">🚁 Dron / Medición</option>
+                <option value="repuestos">⚙️ Repuestos</option>
+                <option value="otros">📦 Otros</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="toolStatus">Estado</label>
+              <select id="toolStatus" class="input">
+                <option value="disponible">✅ Disponible</option>
+                <option value="en_uso">✋ En uso / Prestada</option>
+                <option value="reparacion">⚠️ En reparación / Faltante</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Reposición</label>
+              <label class="checkbox-row">
+                <input id="toolLowStock" type="checkbox" />
+                <span>🛒 Queda poco</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="toolSynonyms">Sinónimos / palabras clave para buscar (opcional)</label>
+            <input id="toolSynonyms" class="input" type="text" placeholder="Ej: ajustable, llave, inglesa" />
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="toolNotes">Notas / detalles (soporta varios renglones)</label>
+            <textarea id="toolNotes" class="input" rows="3" placeholder="Ej: Guardada con el cargador y 2 baterías. Avisar si falta alguna mecha."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-close-modal="toolModalBackdrop">Cancelar</button>
+          <button id="btnSaveTool" class="btn btn-primary" type="submit">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: COLLABORATIVE STATUS (ALL APPROVED USERS) ================= -->
+  <div id="statusModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3>🔄 Actualizar estado</h3>
+        <button class="icon-btn" type="button" data-close-modal="statusModalBackdrop">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="statusToolId" />
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:4px;">Elemento:</p>
+        <p id="statusToolName" style="font-size:1.05rem; font-weight:800; color:var(--yellow); margin-bottom:10px;"></p>
+        <div id="statusCurrentInfo" class="alert-box alert-info" style="font-size:0.83rem;"></div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button id="btnMarkInUse" class="btn btn-primary btn-full" type="button">✋ La agarré (marcar En uso a mi nombre)</button>
+          <button id="btnMarkAvailable" class="btn btn-success btn-full" type="button">✅ Ya la devolví (marcar Disponible)</button>
+          <button id="btnMarkBroken" class="btn btn-danger btn-full" type="button">⚠️ Rota / Faltante (En reparación)</button>
+          <div class="divider">stock / reposición</div>
+          <button id="btnToggleLowStock" class="btn btn-warn btn-full" type="button">🛒 Marcar "Queda poco" (reponer)</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-close-modal="statusModalBackdrop">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: REPORT CORRECTION (ALL APPROVED USERS) ================= -->
+  <div id="reportModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h3>💬 Avisar corrección al Admin</h3>
+        <button class="icon-btn" type="button" data-close-modal="reportModalBackdrop">✕</button>
+      </div>
+      <form id="reportForm">
+        <div class="modal-body">
+          <input type="hidden" id="reportToolId" />
+          <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">
+            Sobre: <strong id="reportToolLabel" style="color:var(--yellow);"></strong>
+          </p>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="reportMessage">¿Qué habría que corregir o actualizar?</label>
+            <textarea id="reportMessage" class="input" rows="3" required placeholder="Ej: La movimos al Container / Quedan solo 2 litros / Se rompió el mango…"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-close-modal="reportModalBackdrop">Cancelar</button>
+          <button id="btnSubmitReport" class="btn btn-primary" type="submit">Enviar aviso</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADMIN CORRECTION REPORTS INBOX ================= -->
+  <div id="reportsInboxBackdrop" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>📩 Avisos de corrección del equipo</h3>
+        <button class="icon-btn" type="button" data-close-modal="reportsInboxBackdrop">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="reportsInboxContainer"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-close-modal="reportsInboxBackdrop">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ACTIVITY LOG (BITÁCORA) ================= -->
+  <div id="logModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>📜 Bitácora de movimientos</h3>
+        <button class="icon-btn" type="button" data-close-modal="logModalBackdrop">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
+          Últimos 60 retiros, devoluciones y reportes registrados en el campo.
+        </p>
+        <div id="activityLogContainer"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-close-modal="logModalBackdrop">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SHED PHOTOS MANAGER (ADMIN, UP TO 3) ================= -->
+  <div id="shedPhotosModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="shedPhotosModalTitle">📷 Fotos del galpón (máx. 3)</h3>
+        <button class="icon-btn" type="button" data-close-modal="shedPhotosModalBackdrop">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+          Las fotos se comprimen automáticamente en el celular antes de guardarse en Firebase (costo $0, carga rápida en el campo).
+        </p>
+        <div id="shedPhotosSlotsContainer" class="grid-3"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-close-modal="shedPhotosModalBackdrop">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: LIGHTBOX PHOTO VIEWER WITH ZOOM ================= -->
+  <div id="lightboxBackdrop" class="modal-backdrop hidden">
+    <div class="modal modal-xl">
+      <div class="modal-header">
+        <h3 id="lightboxTitle">📷 Foto</h3>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button id="btnZoomOut" class="btn btn-secondary btn-xs" type="button">➖</button>
+          <button id="btnZoomReset" class="btn btn-secondary btn-xs" type="button">100%</button>
+          <button id="btnZoomIn" class="btn btn-secondary btn-xs" type="button">➕</button>
+          <button class="icon-btn" type="button" data-close-modal="lightboxBackdrop">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="lightboxStage" class="lightbox-stage">
+          <img id="lightboxImg" alt="Foto ampliada" />
+        </div>
+        <p id="lightboxCaption" style="font-size:0.86rem; color:var(--muted); margin-top:10px; text-align:center;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: QUICK MOVE TOOL (ADMIN) ================= -->
+  <div id="moveModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>🚚 Mover de galpón</h3>
+        <button class="icon-btn" type="button" data-close-modal="moveModalBackdrop">✕</button>
+      </div>
+      <form id="moveForm">
+        <div class="modal-body">
+          <input type="hidden" id="moveToolId" />
+          <p style="font-size:0.9rem; color:var(--muted); margin-bottom:12px;">
+            Vas a mover: <strong id="moveToolName" style="color:var(--yellow);"></strong>
+          </p>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="moveTargetShed">Nuevo galpón de destino</label>
+            <select id="moveTargetShed" class="input" required></select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-close-modal="moveModalBackdrop">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Mover herramienta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: USERS MANAGEMENT (ADMIN) ================= -->
+  <div id="usersModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>👥 Control de accesos y solicitudes</h3>
+        <button class="icon-btn" type="button" data-close-modal="usersModalBackdrop">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+          Los usuarios <strong>Aprobados</strong> pueden consultar el mapa, marcar si tomaron/devolvieron algo y mandar avisos de corrección, pero nunca borrar ni modificar el inventario.
+        </p>
+        <div id="usersListContainer"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-close-modal="usersModalBackdrop">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SHEDS CONFIG + AERIAL PHOTO (ADMIN) ================= -->
+  <div id="shedsModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>🏷️ Galpones y foto aérea</h3>
+        <button class="icon-btn" type="button" data-close-modal="shedsModalBackdrop">✕</button>
+      </div>
+      <form id="shedsForm">
+        <div class="modal-body">
+          <div class="row-card" style="margin-bottom:14px;">
+            <strong style="display:block; margin-bottom:6px;">🚁 Foto aérea del predio (opcional)</strong>
+            <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+              Cuando tengas la foto con el dron, podés subirla acá para que aparezca el botón <strong>📷 Foto aérea</strong> arriba del croquis.
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input id="aerialFileInput" type="file" accept="image/*" class="input" style="flex:1; min-width:200px;" />
+              <button id="btnUploadAerial" class="btn btn-primary btn-sm" type="button">Subir foto aérea</button>
+              <button id="btnDeleteAerial" class="btn btn-danger btn-sm hidden" type="button">Eliminar</button>
+            </div>
+          </div>
+
+          <div id="shedsConfigFields"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-close-modal="shedsModalBackdrop">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Guardar nombres</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: MAINTENANCE MODE (ADMIN) ================= -->
+  <div id="maintModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h3>🛠️ Modo mantenimiento</h3>
+        <button class="icon-btn" type="button" data-close-modal="maintModalBackdrop">✕</button>
+      </div>
+      <form id="maintForm">
+        <div class="modal-body">
+          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+            Si activás este interruptor, el resto del equipo verá el aviso de refacción en tiempo real mientras vos podés seguir entrando y trabajando normalmente.
+          </p>
+          <div class="form-group">
+            <label class="checkbox-row">
+              <input id="maintToggleInput" type="checkbox" />
+              <strong>Activar aviso de mantenimiento para usuarios</strong>
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="maintTitleInput">Título del cartel</label>
+            <input id="maintTitleInput" class="input" type="text" value="Refaccionando app" required />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="maintMsgInput">Mensaje</label>
+            <textarea id="maintMsgInput" class="input" rows="2" required>En caso de emergencia contactarse con Seba.</textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-close-modal="maintModalBackdrop">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Guardar estado</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: QR CODES BY SHED ================= -->
+  <div id="qrModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>📱 Códigos QR para pegar en cada galpón</h3>
+        <button class="icon-btn" type="button" data-close-modal="qrModalBackdrop">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
+          Al escanear cada código desde el celular, la app se abre directo en ese galpón (siempre pidiendo acceso autorizado).
+        </p>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label for="qrBaseUrlInput">URL base de los QRs (si estás probando en <code>v2.html</code>, podés apuntarlos ya a <code>index.html</code> o a tu dominio final)</label>
+          <div style="display:flex; gap:8px;">
+            <input id="qrBaseUrlInput" class="input" type="url" />
+            <button id="btnRegenQr" class="btn btn-secondary btn-sm" type="button">Actualizar</button>
+          </div>
+        </div>
+        <div id="qrPreviewGrid" class="qr-grid-preview"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-close-modal="qrModalBackdrop">Cerrar</button>
+        <button id="btnPrintQrSheet" class="btn btn-primary" type="button">🖨️ Imprimir / PDF planilla A4</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CSV IMPORT / EXPORT (ADMIN) ================= -->
+  <div id="dataModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📥 Respaldo y carga masiva (CSV)</h3>
+        <button class="icon-btn" type="button" data-close-modal="dataModalBackdrop">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
+          Descargá el inventario completo para Excel/Google Sheets o importá un CSV con columnas V1 o V2.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button id="btnExportCsv" class="btn btn-primary btn-full" type="button">⬇️ Descargar inventario en CSV</button>
+          <div class="divider">o importar desde CSV</div>
+          <p style="font-size:0.77rem; color:var(--muted);">
+            Columnas admitidas: <code>nombre,galpon,ubicacion_interna,categoria,cantidad,unidad,estado,queda_poco,sinonimos,notas</code> (obligatorias solo <code>nombre</code> y <code>galpon</code>).
+          </p>
+          <input id="csvFileInput" class="input" type="file" accept=".csv,text/csv" />
+          <button id="btnImportCsv" class="btn btn-secondary btn-full" type="button">⬆️ Importar herramientas del CSV</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-close-modal="dataModalBackdrop">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PRINT SECTIONS ================= -->
+  <section id="printSection"></section>
+  <section id="printQrSection"></section>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ================= FIREBASE & APP V2 LOGIC ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
+      updateProfile,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      initializeFirestore,
+      getFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      serverTimestamp,
+      query,
+      orderBy,
+      limit
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 1) CONFIGURACIÓN: PEGÁ ACÁ TU BLOQUE firebaseConfig DE FIREBASE CONSOLE
+    // =========================================================================
+    const ADMIN_EMAIL = "sebarbaez01@gmail.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBy0Ys9WF4Q7OpkiuH9BJWFv0DXf5M7udk",
+      authDomain: "mapa-ambau.firebaseapp.com",
+      projectId: "mapa-ambau",
+      storageBucket: "mapa-ambau.firebasestorage.app",
+      messagingSenderId: "410018612397",
+      appId: "1:410018612397:web:ffe7aa0fd1b1964abb3224"
+    };
+
+    // =========================================================================
+
+    const DEFAULT_SHEDS = [
+      { id: "galpon_abierto", name: "Galpón abierto", note: "Al lado de la casa" },
+      { id: "galpon_dron", name: "Galpón del dron (y de las ratas)", note: "Galpón grande central" },
+      { id: "ratas_1", name: "Galpón de las ratas 1", note: "Primero de arriba a abajo" },
+      { id: "ratas_2", name: "Galpón de las ratas 2", note: "Segundo de arriba a abajo" },
+      { id: "ratas_3", name: "Galpón de las ratas 3", note: "Tercero de arriba a abajo" },
+      { id: "container", name: "Container", note: "Sector inferior" }
+    ];
+
+    const CATEGORY_MAP = {
+      herramientas: { label: "Herramientas", icon: "🔧" },
+      insumos: { label: "Insumos", icon: "🧪" },
+      dron_medicion: { label: "Dron / Medición", icon: "🚁" },
+      repuestos: { label: "Repuestos", icon: "⚙️" },
+      otros: { label: "Otros", icon: "📦" }
+    };
+
+    const STATUS_LABELS = {
+      disponible: { label: "Disponible", icon: "✅", cls: "status-ok" },
+      en_uso: { label: "En uso", icon: "✋", cls: "status-use" },
+      reparacion: { label: "En reparación", icon: "⚠️", cls: "status-rep" }
+    };
+
+    // Capture deep-link parameters (?galpon=... or ?tool=...) before auth
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialDeepLink = {
+      galpon: urlParams.get("galpon") || "",
+      tool: urlParams.get("tool") || "",
+      applied: false
+    };
+
+    const state = {
+      user: null,
+      userProfileName: "",
+      isRealAdmin: false,
+      previewAsUser: false,
+      authMode: "login",
+      sheds: structuredClone(DEFAULT_SHEDS),
+      settings: {
+        maintenanceMode: false,
+        maintenanceTitle: "Refaccionando app",
+        maintenanceMessage: "En caso de emergencia contactarse con Seba."
+      },
+      tools: [],
+      photosById: {}, // { "galpon_abierto_1": { dataUrl, caption, shedId, slot }, "aerial_map": {...} }
+      users: [],
+      logs: [],
+      reports: [],
+      selectedShedId: null,
+      deepLinkedToolId: null,
+      showAllMode: false,
+      searchQuery: "",
+      quickFilter: "all", // all | en_uso | reparacion | low_stock
+      categoryFilter: "all",
+      lightboxZoom: 1,
+      unsubs: []
+    };
+
+    const canEdit = () => state.isRealAdmin && !state.previewAsUser;
+    const $ = (id) => document.getElementById(id);
+
+    const screens = {
+      loading: $("loadingScreen"),
+      auth: $("authScreen"),
+      gate: $("gateScreen"),
+      maintenance: $("maintenanceScreen"),
+      app: $("appRoot")
+    };
+
+    function showScreen(name) {
+      Object.entries(screens).forEach(([k, el]) => el.classList.toggle("hidden", k !== name));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add("hidden"), 2900);
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function highlightText(text, queryStr) {
+      const raw = String(text || "");
+      const q = normalizeText(queryStr);
+      if (!q) return escapeHtml(raw);
+      const normRaw = normalizeText(raw);
+      const idx = normRaw.indexOf(q);
+      if (idx === -1) return escapeHtml(raw);
+      return `${escapeHtml(raw.slice(0, idx))}<mark class="hl">${escapeHtml(raw.slice(idx, idx + q.length))}</mark>${escapeHtml(raw.slice(idx + q.length))}`;
+    }
+
+    function formatQtyUnit(tool) {
+      const raw = tool.quantity;
+      const num = (raw === undefined || raw === null || raw === "") ? 1 : Number(raw);
+      const formatted = Number.isFinite(num)
+        ? (Number.isInteger(num) ? String(num) : String(num).replace(".", ","))
+        : "1";
+      const unit = tool.unit || "u.";
+      return `${formatted} ${unit}`;
+    }
+
+    function formatDateTime(val) {
+      if (!val) return "";
+      let d = null;
+      if (typeof val?.toDate === "function") d = val.toDate();
+      else if (typeof val === "string" || typeof val === "number") d = new Date(val);
+      if (!d || isNaN(d.getTime())) return "";
+      return d.toLocaleString("es-AR", {
+        day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    function getShedById(id) {
+      return state.sheds.find((s) => s.id === id) || { id, name: id, note: "" };
+    }
+
+    function getCategoryInfo(catId) {
+      return CATEGORY_MAP[catId] || CATEGORY_MAP.herramientas;
+    }
+
+    function clearSubscriptions() {
+      state.unsubs.forEach((fn) => { if (typeof fn === "function") fn(); });
+      state.unsubs = [];
+    }
+
+    // Online / Offline indicator
+    function updateNetBadge() {
+      const el = $("netIndicator");
+      if (!el) return;
+      if (navigator.onLine) {
+        el.textContent = "● En línea (offline listo)";
+        el.className = "net-badge net-online";
+      } else {
+        el.textContent = "🟠 Sin señal (modo offline)";
+        el.className = "net-badge net-offline";
+      }
+    }
+    window.addEventListener("online", () => { updateNetBadge(); showToast("Conexión recuperada · sincronizando…"); });
+    window.addEventListener("offline", () => { updateNetBadge(); showToast("Sin señal · usando copia offline guardada"); });
+    updateNetBadge();
+
+    // Check Firebase Config
+    const isConfigMissing =
+      !firebaseConfig.apiKey ||
+      firebaseConfig.apiKey.includes("PEGA_TU_") ||
+      !firebaseConfig.projectId ||
+      firebaseConfig.projectId.includes("PEGA_TU_");
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let googleProvider = null;
+
+    if (isConfigMissing) {
+      showScreen("auth");
+      $("configWarning").classList.remove("hidden");
+      $("btnGoogleLogin").disabled = true;
+      $("btnAuthSubmit").disabled = true;
+    } else {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      try {
+        db = initializeFirestore(app, {
+          localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+        });
+      } catch (err) {
+        console.warn("Modo offline persistente no soportado en esta pestaña:", err);
+        db = getFirestore(app);
+      }
+      googleProvider = new GoogleAuthProvider();
+      initAuthListener();
+    }
+
+    // ================= AUTH UI & PASSWORD RESET =================
+    function setAuthMsg(errMsg = "", okMsg = "") {
+      const eBox = $("authError");
+      const sBox = $("authSuccess");
+      eBox.classList.toggle("hidden", !errMsg);
+      eBox.textContent = errMsg;
+      sBox.classList.toggle("hidden", !okMsg);
+      sBox.textContent = okMsg;
+    }
+
+    function friendlyAuthError(err) {
+      const code = err?.code || "";
+      if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
+        return "Correo o contraseña incorrectos.";
+      }
+      if (code.includes("email-already-in-use")) return "Ese correo ya está registrado. Probá iniciar sesión.";
+      if (code.includes("weak-password")) return "La contraseña debe tener al menos 6 caracteres.";
+      if (code.includes("invalid-email")) return "Ingresá un correo electrónico válido.";
+      if (code.includes("unauthorized-domain")) {
+        return "Dominio no autorizado en Firebase (Authentication → Settings → Dominios autorizados).";
+      }
+      if (code.includes("popup-closed-by-user")) return "Se cerró la ventana de Google antes de completar el ingreso.";
+      return `Error de acceso (${code || err?.message || "desconocido"})`;
+    }
+
+    $("tabLogin").addEventListener("click", () => {
+      state.authMode = "login";
+      $("tabLogin").classList.add("active");
+      $("tabRegister").classList.remove("active");
+      $("registerNameWrap").classList.add("hidden");
+      $("forgotPassRow").classList.remove("hidden");
+      $("btnAuthSubmit").textContent = "Entrar";
+      setAuthMsg();
+    });
+
+    $("tabRegister").addEventListener("click", () => {
+      state.authMode = "register";
+      $("tabRegister").classList.add("active");
+      $("tabLogin").classList.remove("active");
+      $("registerNameWrap").classList.remove("hidden");
+      $("forgotPassRow").classList.add("hidden");
+      $("btnAuthSubmit").textContent = "Solicitar acceso";
+      setAuthMsg();
+    });
+
+    $("btnForgotPassword").addEventListener("click", async () => {
+      if (!auth) return;
+      setAuthMsg();
+      const email = $("authEmail").value.trim().toLowerCase() || prompt("Escribí tu correo electrónico registrado para enviarte el enlace de recuperación:");
+      if (!email) return;
+      try {
+        await sendPasswordResetEmail(auth, email.trim());
+        setAuthMsg("", `Listo: te enviamos un correo a ${email.trim()} para restablecer tu contraseña. Revisá también la carpeta de Spam.`);
+      } catch (err) {
+        setAuthMsg(friendlyAuthError(err));
+      }
+    });
+
+    $("btnGoogleLogin").addEventListener("click", async () => {
+      if (!auth) return;
+      setAuthMsg();
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        setAuthMsg(friendlyAuthError(err));
+      }
+    });
+
+    $("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!auth) return;
+      setAuthMsg();
+      const email = $("authEmail").value.trim().toLowerCase();
+      const pass = $("authPass").value;
+      const name = $("authName").value.trim();
+
+      $("btnAuthSubmit").disabled = true;
+      try {
+        if (state.authMode === "register") {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          if (name) await updateProfile(cred.user, { displayName: name });
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+      } catch (err) {
+        setAuthMsg(friendlyAuthError(err));
+      } finally {
+        $("btnAuthSubmit").disabled = false;
+      }
+    });
+
+    async function handleLogout() {
+      clearSubscriptions();
+      state.user = null;
+      state.isRealAdmin = false;
+      state.previewAsUser = false;
+      state.tools = [];
+      state.users = [];
+      state.logs = [];
+      state.reports = [];
+      state.photosById = {};
+      state.selectedShedId = null;
+      state.searchQuery = "";
+      $("searchInput").value = "";
+      if (auth) await signOut(auth);
+      showScreen("auth");
+    }
+
+    $("btnLogout").addEventListener("click", handleLogout);
+    $("btnGateLogout").addEventListener("click", handleLogout);
+    $("btnMaintLogout").addEventListener("click", handleLogout);
+    $("btnMaintRetry").addEventListener("click", () => location.reload());
+    $("btnRefreshGate").addEventListener("click", () => {
+      showToast("Verificando estado…");
+      if (state.user) checkUserAccess(state.user);
+    });
+
+    // ================= AUTH GATE & REALTIME SUBSCRIPTIONS =================
+    function initAuthListener() {
+      onAuthStateChanged(auth, async (user) => {
+        clearSubscriptions();
+        if (!user) {
+          state.user = null;
+          state.isRealAdmin = false;
+          showScreen("auth");
+          return;
+        }
+        state.user = user;
+        showScreen("loading");
+        await checkUserAccess(user);
+      });
+    }
+
+    async function checkUserAccess(user) {
+      const email = (user.email || "").toLowerCase();
+      const isAdmin = email === ADMIN_EMAIL.toLowerCase();
+      state.isRealAdmin = isAdmin;
+      const userRef = doc(db, "users", user.uid);
+
+      try {
+        const snap = await getDoc(userRef);
+
+        if (isAdmin) {
+          state.userProfileName = user.displayName || "Sebastián Báez";
+          if (!snap.exists() || snap.data().status !== "approved" || snap.data().role !== "admin") {
+            await setDoc(userRef, {
+              email,
+              displayName: state.userProfileName,
+              status: "approved",
+              role: "admin",
+              updatedAt: serverTimestamp(),
+              createdAt: snap.exists() ? snap.data().createdAt || serverTimestamp() : serverTimestamp()
+            }, { merge: true });
+          }
+          enterApp();
+          return;
+        }
+
+        if (!snap.exists()) {
+          state.userProfileName = user.displayName || email.split("@")[0];
+          await setDoc(userRef, {
+            email,
+            displayName: state.userProfileName,
+            status: "pending",
+            role: "user",
+            createdAt: serverTimestamp()
+          });
+        } else {
+          state.userProfileName = snap.data().displayName || user.displayName || email.split("@")[0];
+        }
+
+        const unsubUser = onSnapshot(userRef, (docSnap) => {
+          const data = docSnap.data();
+          const status = data?.status || "pending";
+          if (data?.displayName) state.userProfileName = data.displayName;
+
+          if (status === "approved") {
+            if (screens.app.classList.contains("hidden") && screens.maintenance.classList.contains("hidden")) {
+              enterApp();
+            }
+          } else {
+            // Stop app listeners if revoked
+            const keepUserUnsub = state.unsubs[0];
+            state.unsubs.slice(1).forEach((fn) => fn && fn());
+            state.unsubs = keepUserUnsub ? [keepUserUnsub] : [];
+            showGate(status, email);
+          }
+        }, () => showGate("pending", email));
+
+        state.unsubs.push(unsubUser);
+      } catch (err) {
+        console.error("Error verificando acceso:", err);
+        setAuthMsg("No se pudo conectar con Firestore. Verificá tu conexión o las Reglas publicadas.");
+        showScreen("auth");
+      }
+    }
+
+    function showGate(status, email) {
+      $("gateUserEmail").textContent = email;
+      const icon = $("gateIcon");
+      const title = $("gateTitle");
+      const msg = $("gateMessage");
+
+      if (status === "denied") {
+        icon.textContent = "🚫";
+        icon.className = "gate-icon gate-denied";
+        title.textContent = "Acceso denegado";
+        msg.textContent = "El administrador no habilitó esta cuenta para acceder al mapa de herramientas de AMBAU.";
+      } else {
+        icon.textContent = "⏳";
+        icon.className = "gate-icon gate-pending";
+        title.textContent = "Cuenta pendiente de aceptación";
+        msg.textContent = "Tu registro fue recibido. En cuanto el administrador apruebe tu cuenta, esta pantalla se abrirá sola.";
+      }
+      showScreen("gate");
+    }
+
+    function applyMaintenanceGate() {
+      const m = state.settings;
+      $("maintScreenTitle").textContent = m.maintenanceTitle || "Refaccionando app";
+      $("maintScreenMsg").textContent = m.maintenanceMessage || "En caso de emergencia contactarse con Seba.";
+
+      const shouldBlock = Boolean(m.maintenanceMode) && !canEdit();
+      if (shouldBlock) {
+        $("btnMaintExitPreview").classList.toggle("hidden", !state.isRealAdmin);
+        showScreen("maintenance");
+      } else if (!screens.maintenance.classList.contains("hidden")) {
+        showScreen("app");
+      }
+
+      $("maintAdminBanner").classList.toggle("hidden", !(Boolean(m.maintenanceMode) && canEdit()));
+    }
+
+    function enterApp() {
+      showScreen("app");
+      updateRoleUI();
+      subscribeData();
+      renderAll();
+    }
+
+    function updateRoleUI() {
+      const name = state.userProfileName || state.user?.displayName || state.user?.email || "";
+      $("topbarUserLabel").textContent = name;
+
+      const editable = canEdit();
+      document.querySelectorAll(".admin-only").forEach((el) => {
+        el.classList.toggle("hidden", !editable);
+      });
+
+      $("previewBanner").classList.toggle("hidden", !(state.isRealAdmin && state.previewAsUser));
+
+      const badge = $("roleBadge");
+      if (editable) {
+        badge.textContent = "⚡ Admin";
+        badge.className = "role-pill role-admin";
+      } else {
+        badge.textContent = "👁️ Usuario";
+        badge.className = "role-pill role-user";
+      }
+
+      applyMaintenanceGate();
+    }
+
+    function subscribeData() {
+      // 1. Settings (maintenance mode)
+      state.unsubs.push(onSnapshot(doc(db, "app_data", "settings"), (snap) => {
+        if (snap.exists()) {
+          state.settings = {
+            maintenanceMode: Boolean(snap.data().maintenanceMode),
+            maintenanceTitle: snap.data().maintenanceTitle || "Refaccionando app",
+            maintenanceMessage: snap.data().maintenanceMessage || "En caso de emergencia contactarse con Seba."
+          };
+        } else {
+          state.settings.maintenanceMode = false;
+        }
+        applyMaintenanceGate();
+      }));
+
+      // 2. Sheds names/notes
+      state.unsubs.push(onSnapshot(doc(db, "app_data", "sheds"), (snap) => {
+        if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
+          const savedMap = new Map(snap.data().list.map((s) => [s.id, s]));
+          state.sheds = DEFAULT_SHEDS.map((def) => ({ ...def, ...(savedMap.get(def.id) || {}) }));
+        } else {
+          state.sheds = structuredClone(DEFAULT_SHEDS);
+        }
+        syncShedLabelsOnSvg();
+        renderAll();
+      }));
+
+      // 3. Tools
+      const toolsQuery = query(collection(db, "tools"), orderBy("name"));
+      state.unsubs.push(onSnapshot(toolsQuery, (snapshot) => {
+        state.tools = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        applyDeepLinkIfPending();
+        renderAll();
+      }));
+
+      // 4. Shed Photos + Aerial photo (separate docs in shed_photos)
+      state.unsubs.push(onSnapshot(collection(db, "shed_photos"), (snapshot) => {
+        const map = {};
+        snapshot.docs.forEach((d) => { map[d.id] = { id: d.id, ...d.data() }; });
+        state.photosById = map;
+        $("btnViewAerial").classList.toggle("hidden", !map["aerial_map"]?.dataUrl);
+        renderAll();
+        if (!$("shedPhotosModalBackdrop").classList.contains("hidden")) {
+          renderShedPhotosManager();
+        }
+      }));
+
+      // 5. Activity Log (Bitácora)
+      const logQuery = query(collection(db, "activity_log"), orderBy("createdAt", "desc"), limit(60));
+      state.unsubs.push(onSnapshot(logQuery, (snapshot) => {
+        state.logs = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (!$("logModalBackdrop").classList.contains("hidden")) {
+          renderActivityLog();
+        }
+      }));
+
+      // 6. Admin-only: Users & Correction Reports
+      if (state.isRealAdmin) {
+        state.unsubs.push(onSnapshot(collection(db, "users"), (snapshot) => {
+          state.users = snapshot.docs.map((d) => ({ uid: d.id, ...d.data() }));
+          const pendingCount = state.users.filter((u) => u.status === "pending").length;
+          const badge = $("pendingBadge");
+          badge.textContent = pendingCount;
+          badge.classList.toggle("hidden", pendingCount === 0);
+          if (!$("usersModalBackdrop").classList.contains("hidden")) renderUsersModal();
+        }));
+
+        const repQuery = query(collection(db, "correction_reports"), orderBy("createdAt", "desc"), limit(100));
+        state.unsubs.push(onSnapshot(repQuery, (snapshot) => {
+          state.reports = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          const openCount = state.reports.filter((r) => !r.resolved).length;
+          const badge = $("reportsBadge");
+          badge.textContent = openCount;
+          badge.classList.toggle("hidden", openCount === 0);
+          if (!$("reportsInboxBackdrop").classList.contains("hidden")) renderReportsInbox();
+        }));
+      }
+    }
+
+    function applyDeepLinkIfPending() {
+      if (initialDeepLink.applied) return;
+      if (initialDeepLink.tool) {
+        const found = state.tools.find((t) => t.id === initialDeepLink.tool);
+        if (found) {
+          initialDeepLink.applied = true;
+          state.selectedShedId = found.shedId;
+          state.deepLinkedToolId = found.id;
+          state.showAllMode = false;
+          setTimeout(() => {
+            const card = document.querySelector(`[data-tool-card="${found.id}"]`);
+            if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 150);
+        }
+      } else if (initialDeepLink.galpon) {
+        const valid = state.sheds.find((s) => s.id === initialDeepLink.galpon);
+        if (valid) {
+          initialDeepLink.applied = true;
+          state.selectedShedId = valid.id;
+          state.showAllMode = false;
+        }
+      }
+    }
+
+    // ================= FILTERING & SEARCH =================
+    function toolMatchesFilters(tool) {
+      if (state.quickFilter === "en_uso" && tool.status !== "en_uso") return false;
+      if (state.quickFilter === "reparacion" && tool.status !== "reparacion") return false;
+      if (state.quickFilter === "low_stock" && !tool.lowStock) return false;
+      if (state.categoryFilter !== "all" && (tool.category || "herramientas") !== state.categoryFilter) return false;
+      return true;
+    }
+
+    function toolMatchesText(tool, normQ) {
+      if (!normQ) return true;
+      const shed = getShedById(tool.shedId);
+      const cat = getCategoryInfo(tool.category);
+      const haystack = normalizeText(
+        `${tool.name || ""} ${tool.locationTag || ""} ${tool.synonyms || ""} ${tool.notes || ""} ${tool.inUseBy || ""} ${shed.name || ""} ${cat.label}`
+      );
+      return normQ.split(/\s+/).filter(Boolean).every((term) => haystack.includes(term));
+    }
+
+    function evaluateSearchAndFilters() {
+      const normQ = normalizeText(state.searchQuery);
+      const hasQuickFilter = state.quickFilter !== "all" || state.categoryFilter !== "all";
+      const active = Boolean(normQ) || hasQuickFilter;
+
+      const matchingTools = state.tools.filter((t) => toolMatchesFilters(t) && toolMatchesText(t, normQ));
+      const matchingShedIds = new Set(matchingTools.map((t) => t.shedId));
+
+      if (normQ && !hasQuickFilter) {
+        state.sheds.forEach((s) => {
+          if (normalizeText(s.name).includes(normQ)) matchingShedIds.add(s.id);
+        });
+      }
+
+      return { active, normQ, hasQuickFilter, matchingTools, matchingShedIds };
+    }
+
+    // ================= RENDER ALL =================
+    function syncShedLabelsOnSvg() {
+      state.sheds.forEach((s) => {
+        const sideEl = document.querySelector(`[data-side-label="${s.id}"]`);
+        if (sideEl) sideEl.textContent = s.name;
+
+        const l1 = document.querySelector(`[data-label-line1="${s.id}"]`);
+        const l2 = document.querySelector(`[data-label-line2="${s.id}"]`);
+        if (s.id === "galpon_abierto" || s.id === "galpon_dron") {
+          const words = s.name.split(" ");
+          const mid = Math.ceil(words.length / 2);
+          if (l1) l1.textContent = words.slice(0, mid).join(" ");
+          if (l2) l2.textContent = words.slice(mid).join(" ");
+        } else if (s.id === "container" && l1) {
+          l1.textContent = s.name;
+        }
+      });
+    }
+
+    function getShedPhotos(shedId) {
+      return [1, 2, 3]
+        .map((slot) => state.photosById[`${shedId}_${slot}`])
+        .filter((p) => p && p.dataUrl);
+    }
+
+    function renderAll() {
+      const evalRes = evaluateSearchAndFilters();
+
+      // Global counters
+      $("totalToolsCount").textContent = state.tools.length;
+      $("cntInUse").textContent = state.tools.filter((t) => t.status === "en_uso").length;
+      $("cntRep").textContent = state.tools.filter((t) => t.status === "reparacion").length;
+      $("cntLowStock").textContent = state.tools.filter((t) => t.lowStock).length;
+      $("btnClearSearch").classList.toggle("hidden", !state.searchQuery);
+
+      // Counts per shed
+      const countByShed = {};
+      const matchCountByShed = {};
+      state.sheds.forEach((s) => { countByShed[s.id] = 0; matchCountByShed[s.id] = 0; });
+      state.tools.forEach((t) => { if (countByShed[t.shedId] !== undefined) countByShed[t.shedId]++; });
+      evalRes.matchingTools.forEach((t) => { if (matchCountByShed[t.shedId] !== undefined) matchCountByShed[t.shedId]++; });
+
+      // Update SVG
+      document.querySelectorAll(".shed-group").forEach((g) => {
+        const shedId = g.dataset.shed;
+        const isSelected = state.selectedShedId === shedId && !state.showAllMode;
+        const isMatch = evalRes.active && evalRes.matchingShedIds.has(shedId);
+        const isDimmed = evalRes.active && !isMatch && !isSelected;
+
+        g.classList.toggle("is-selected", isSelected);
+        g.classList.toggle("is-match", isMatch);
+        g.classList.toggle("is-dimmed", isDimmed);
+
+        const countEl = g.querySelector(`[data-count="${shedId}"]`);
+        if (countEl) {
+          countEl.textContent = evalRes.active && isMatch ? matchCountByShed[shedId] : (countByShed[shedId] || 0);
+        }
+      });
+
+      // Update Shed quick chips
+      $("shedChips").innerHTML = state.sheds.map((s) => {
+        const isActive = state.selectedShedId === s.id && !state.showAllMode;
+        const isMatch = evalRes.active && evalRes.matchingShedIds.has(s.id);
+        const photoCnt = getShedPhotos(s.id).length;
+        return `
+          <button type="button" class="shed-chip ${isActive ? "active" : ""} ${isMatch ? "match" : ""}" data-chip-shed="${s.id}">
+            <span>${escapeHtml(s.name)}</span>
+            <span style="opacity:.75;">(${countByShed[s.id] || 0}${photoCnt ? " · 📷" + photoCnt : ""})</span>
+          </button>
+        `;
+      }).join("");
+
+      // Status text
+      const statusEl = $("searchStatusText");
+      if (evalRes.active) {
+        if (evalRes.matchingTools.length > 0) {
+          const shedNames = [...evalRes.matchingShedIds].map((id) => getShedById(id).name).join(" · ");
+          statusEl.innerHTML = `<span class="search-status-highlight">🟡 ${evalRes.matchingTools.length} coincidencia(s)</span> en: <strong>${escapeHtml(shedNames)}</strong>`;
+        } else {
+          statusEl.innerHTML = `Sin elementos que coincidan con la búsqueda o filtro actual.`;
+        }
+      } else if (state.showAllMode) {
+        statusEl.textContent = `Listado general completo (${state.tools.length} elemento${state.tools.length === 1 ? "" : "s"}).`;
+      } else if (state.selectedShedId) {
+        statusEl.innerHTML = `Viendo: <span class="search-status-highlight">${escapeHtml(getShedById(state.selectedShedId).name)}</span>`;
+      } else {
+        statusEl.textContent = "Tocá un galpón en el esquema, usá la lupa o aplicá un filtro rápido.";
+      }
+
+      renderListPanel(evalRes);
+    }
+
+    function renderShedPhotosStrip(shedId) {
+      const container = $("shedPhotosContainer");
+      const photosBtn = $("btnManageShedPhotos");
+      const shareShedBtn = $("btnShareCurrentShed");
+
+      if (!shedId) {
+        container.classList.add("hidden");
+        photosBtn.classList.add("hidden");
+        shareShedBtn.classList.add("hidden");
+        return;
+      }
+
+      const photos = getShedPhotos(shedId);
+      shareShedBtn.classList.remove("hidden");
+      shareShedBtn.dataset.shedId = shedId;
+
+      if (canEdit()) {
+        photosBtn.classList.remove("hidden");
+        photosBtn.dataset.shedId = shedId;
+        photosBtn.textContent = `📷 Fotos (${photos.length}/3)`;
+      } else {
+        photosBtn.classList.add("hidden");
+      }
+
+      if (!photos.length) {
+        container.classList.add("hidden");
+        container.innerHTML = "";
+        return;
+      }
+
+      container.classList.remove("hidden");
+      container.innerHTML = photos.map((p) => `
+        <div class="shed-photo-thumb" data-open-photo="${p.id}">
+          <img src="${p.dataUrl}" alt="${escapeHtml(p.caption || "Foto del galpón")}" loading="lazy" />
+          <div class="shed-photo-caption">${escapeHtml(p.caption || `Foto ${p.slot}`)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderListPanel(evalRes) {
+      const titleEl = $("listPanelTitle");
+      const subEl = $("listPanelSub");
+      const addBtn = $("btnAddInCurrentShed");
+      const container = $("toolListContainer");
+      const editable = canEdit();
+
+      let items = [];
+      let showShedTag = false;
+      let activeShedForHeader = null;
+
+      if (evalRes.active && !state.selectedShedId) {
+        if (evalRes.matchingShedIds.size === 1 && !evalRes.hasQuickFilter) {
+          const onlyShedId = [...evalRes.matchingShedIds][0];
+          const shed = getShedById(onlyShedId);
+          activeShedForHeader = onlyShedId;
+          titleEl.textContent = `🟡 ${shed.name}`;
+          subEl.textContent = `Coincidencias remarcadas en amarillo dentro de este galpón.`;
+          addBtn.classList.toggle("hidden", !editable);
+          addBtn.dataset.shedId = onlyShedId;
+
+          const shedTools = state.tools.filter((t) => t.shedId === onlyShedId);
+          items = shedTools.sort((a, b) => {
+            const am = toolMatchesText(a, evalRes.normQ) ? 0 : 1;
+            const bm = toolMatchesText(b, evalRes.normQ) ? 0 : 1;
+            return am - bm || (a.name || "").localeCompare(b.name || "");
+          });
+        } else {
+          const filterLabel =
+            state.quickFilter === "en_uso" ? "✋ Elementos en uso" :
+            state.quickFilter === "reparacion" ? "⚠️ En reparación / faltantes" :
+            state.quickFilter === "low_stock" ? "🛒 Lista de reposición (Queda poco)" :
+            "🔍 Resultados filtrados";
+          titleEl.textContent = filterLabel;
+          subEl.textContent = `${evalRes.matchingTools.length} coincidencia(s) en ${evalRes.matchingShedIds.size} galpón(es).`;
+          addBtn.classList.add("hidden");
+          items = evalRes.matchingTools;
+          showShedTag = true;
+        }
+      } else if (state.selectedShedId && !state.showAllMode) {
+        const shed = getShedById(state.selectedShedId);
+        activeShedForHeader = shed.id;
+        const shedTools = state.tools.filter((t) => t.shedId === shed.id);
+        titleEl.textContent = `🏠 ${shed.name}`;
+        subEl.textContent = `${shedTools.length} elemento${shedTools.length === 1 ? "" : "s"}${shed.note ? " · " + shed.note : ""}`;
+        addBtn.classList.toggle("hidden", !editable);
+        addBtn.dataset.shedId = shed.id;
+
+        if (evalRes.active) {
+          items = shedTools.filter((t) => toolMatchesFilters(t)).sort((a, b) => {
+            const am = toolMatchesText(a, evalRes.normQ) ? 0 : 1;
+            const bm = toolMatchesText(b, evalRes.normQ) ? 0 : 1;
+            return am - bm || (a.name || "").localeCompare(b.name || "");
+          });
+        } else {
+          items = shedTools;
+        }
+      } else if (state.showAllMode) {
+        titleEl.textContent = `📋 Listado general`;
+        subEl.textContent = `${state.tools.length} elemento${state.tools.length === 1 ? "" : "s"} cargados en AMBAU`;
+        addBtn.classList.toggle("hidden", !editable);
+        addBtn.dataset.shedId = "";
+        items = state.tools;
+        showShedTag = true;
+      } else {
+        titleEl.textContent = `📦 Seleccioná un galpón`;
+        subEl.textContent = `Tocá un galpón en el mapa para abrir su listado y fotos.`;
+        addBtn.classList.add("hidden");
+        renderShedPhotosStrip(null);
+        container.innerHTML = `
+          <div class="empty-state">
+            <span class="emoji">👆</span>
+            <p><strong>Tocá cualquiera de los 6 galpones</strong> en el mapa para ver lo que hay adentro, escribí en la lupa o tocá un filtro rápido arriba.</p>
+          </div>
+        `;
+        return;
+      }
+
+      renderShedPhotosStrip(activeShedForHeader);
+
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <span class="emoji">🧰</span>
+            <p>No hay elementos cargados en esta vista.</p>
+            ${editable ? `<button type="button" class="btn btn-primary btn-sm" style="margin-top:10px;" id="btnEmptyAdd">＋ Agregar elemento</button>` : ""}
+          </div>
+        `;
+        const emptyAdd = $("btnEmptyAdd");
+        if (emptyAdd) emptyAdd.addEventListener("click", () => openToolModal(null, state.selectedShedId || "galpon_abierto"));
+        return;
+      }
+
+      container.innerHTML = items.map((tool) => {
+        const isDeep = state.deepLinkedToolId === tool.id;
+        const isMatch = isDeep || (evalRes.active && toolMatchesFilters(tool) && toolMatchesText(tool, evalRes.normQ));
+        const shed = getShedById(tool.shedId);
+        const cat = getCategoryInfo(tool.category);
+        const stInfo = STATUS_LABELS[tool.status] || STATUS_LABELS.disponible;
+        const qtyLabel = formatQtyUnit(tool);
+        const sinceTxt = tool.inUseSince ? formatDateTime(tool.inUseSince) : "";
+
+        let statusPillText = `${stInfo.icon} ${stInfo.label}`;
+        if (tool.status === "en_uso" && tool.inUseBy) {
+          statusPillText = `✋ En uso · ${tool.inUseBy}${sinceTxt ? ` (${sinceTxt})` : ""}`;
+        } else if (tool.status === "reparacion" && tool.inUseBy) {
+          statusPillText = `⚠️ Reparación · avisó ${tool.inUseBy}`;
+        }
+
+        return `
+          <div class="tool-item ${isMatch ? "is-match" : ""} ${isDeep ? "is-deep-linked" : ""}" data-tool-card="${tool.id}">
+            <div class="tool-top-row">
+              <div class="tool-title-block">
+                <div class="tool-name">${evalRes.normQ ? highlightText(tool.name, state.searchQuery) : escapeHtml(tool.name)}</div>
+                <div class="tool-meta">
+                  <span class="tag-pill tag-qty">${escapeHtml(qtyLabel)}</span>
+                  <span class="tag-pill ${stInfo.cls}">${escapeHtml(statusPillText)}</span>
+                  ${tool.lowStock ? `<span class="tag-pill tag-low">🛒 Queda poco</span>` : ""}
+                  ${tool.locationTag ? `<span class="tag-pill tag-loc">📌 ${evalRes.normQ ? highlightText(tool.locationTag, state.searchQuery) : escapeHtml(tool.locationTag)}</span>` : ""}
+                  <span class="tag-pill">${cat.icon} ${cat.label}</span>
+                  ${showShedTag ? `<span class="tag-pill tag-shed" data-jump-shed="${tool.shedId}">📍 ${escapeHtml(shed.name)}</span>` : ""}
+                </div>
+              </div>
+            </div>
+
+            ${tool.notes ? `<div class="tool-notes">${escapeHtml(tool.notes)}</div>` : ""}
+
+            <div class="tool-footer-actions">
+              <div class="tool-collab-btns">
+                <button class="btn btn-secondary btn-xs" type="button" data-status-tool="${tool.id}">🔄 Estado</button>
+                <button class="btn btn-secondary btn-xs" type="button" data-report-tool="${tool.id}">💬 Avisar</button>
+                <button class="btn btn-secondary btn-xs" type="button" data-share-tool="${tool.id}" title="Compartir por WhatsApp">📤</button>
+              </div>
+              ${editable ? `
+                <div class="tool-admin-btns">
+                  <button class="icon-btn" type="button" title="Mover de galpón" data-move-tool="${tool.id}">🚚</button>
+                  <button class="icon-btn" type="button" title="Editar" data-edit-tool="${tool.id}">✏️</button>
+                  <button class="icon-btn del" type="button" title="Eliminar" data-del-tool="${tool.id}">🗑️</button>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ================= INTERACTIONS: MAP, FILTERS, SHARE =================
+    function selectShed(shedId) {
+      state.showAllMode = false;
+      state.selectedShedId = shedId;
+      state.deepLinkedToolId = null;
+      renderAll();
+      if (window.innerWidth <= 980) {
+        $("listPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    document.querySelectorAll(".shed-group").forEach((g) => {
+      g.addEventListener("click", () => selectShed(g.dataset.shed));
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectShed(g.dataset.shed); }
+      });
+    });
+
+    $("shedChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-chip-shed]");
+      if (btn) selectShed(btn.dataset.chipShed);
+    });
+
+    $("searchInput").addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      state.showAllMode = false;
+      state.deepLinkedToolId = null;
+      if (state.searchQuery.trim()) state.selectedShedId = null;
+      renderAll();
+    });
+
+    $("btnClearSearch").addEventListener("click", () => {
+      state.searchQuery = "";
+      $("searchInput").value = "";
+      renderAll();
+      $("searchInput").focus();
+    });
+
+    $("btnShowAllTools").addEventListener("click", () => {
+      state.searchQuery = "";
+      $("searchInput").value = "";
+      state.quickFilter = "all";
+      state.categoryFilter = "all";
+      $("categoryFilter").value = "all";
+      syncFilterPillClasses();
+      state.selectedShedId = null;
+      state.deepLinkedToolId = null;
+      state.showAllMode = true;
+      renderAll();
+    });
+
+    function syncFilterPillClasses() {
+      document.querySelectorAll("[data-quick-filter]").forEach((btn) => {
+        const f = btn.dataset.quickFilter;
+        btn.classList.remove("active", "active-orange", "active-red");
+        if (f === state.quickFilter) {
+          if (f === "low_stock") btn.classList.add("active-orange");
+          else if (f === "reparacion") btn.classList.add("active-red");
+          else btn.classList.add("active");
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-quick-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.quickFilter = btn.dataset.quickFilter;
+        state.showAllMode = false;
+        state.deepLinkedToolId = null;
+        if (state.quickFilter !== "all") state.selectedShedId = null;
+        syncFilterPillClasses();
+        renderAll();
+      });
+    });
+
+    $("categoryFilter").addEventListener("change", (e) => {
+      state.categoryFilter = e.target.value;
+      state.showAllMode = false;
+      state.deepLinkedToolId = null;
+      if (state.categoryFilter !== "all") state.selectedShedId = null;
+      renderAll();
+    });
+
+    // Share helper (WhatsApp / Web Share API + Clipboard fallback)
+    async function shareLink(title, text, url) {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text, url });
+          return;
+        } catch (err) {
+          if (err?.name === "AbortError") return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(`${text}\n${url}`);
+        showToast("Enlace copiado (listo para pegar en WhatsApp)");
+      } catch {
+        prompt("Copiá este enlace:", url);
+      }
+    }
+
+    function getCleanBaseUrl() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    $("btnShareCurrentShed").addEventListener("click", (e) => {
+      const shedId = e.currentTarget.dataset.shedId;
+      if (!shedId) return;
+      const shed = getShedById(shedId);
+      const url = `${getCleanBaseUrl()}?galpon=${encodeURIComponent(shedId)}`;
+      shareLink(`AMBAU · ${shed.name}`, `📍 ${shed.name} (Mapa de Herramientas AMBAU)`, url);
+    });
+
+    // Tool list delegated clicks
+    $("toolListContainer").addEventListener("click", async (e) => {
+      const jump = e.target.closest("[data-jump-shed]");
+      if (jump) { selectShed(jump.dataset.jumpShed); return; }
+
+      const statusBtn = e.target.closest("[data-status-tool]");
+      if (statusBtn) {
+        const tool = state.tools.find((t) => t.id === statusBtn.dataset.statusTool);
+        if (tool) openStatusModal(tool);
+        return;
+      }
+
+      const reportBtn = e.target.closest("[data-report-tool]");
+      if (reportBtn) {
+        const tool = state.tools.find((t) => t.id === reportBtn.dataset.reportTool);
+        if (tool) openReportModal(tool);
+        return;
+      }
+
+      const shareBtn = e.target.closest("[data-share-tool]");
+      if (shareBtn) {
+        const tool = state.tools.find((t) => t.id === shareBtn.dataset.shareTool);
+        if (tool) {
+          const shed = getShedById(tool.shedId);
+          const loc = tool.locationTag ? ` · ${tool.locationTag}` : "";
+          const url = `${getCleanBaseUrl()}?tool=${encodeURIComponent(tool.id)}`;
+          shareLink(tool.name, `🛠️ ${tool.name} — ${shed.name}${loc}`, url);
+        }
+        return;
+      }
+
+      if (!canEdit()) return;
+
+      const editBtn = e.target.closest("[data-edit-tool]");
+      if (editBtn) {
+        const tool = state.tools.find((t) => t.id === editBtn.dataset.editTool);
+        if (tool) openToolModal(tool);
+        return;
+      }
+
+      const moveBtn = e.target.closest("[data-move-tool]");
+      if (moveBtn) {
+        const tool = state.tools.find((t) => t.id === moveBtn.dataset.moveTool);
+        if (tool) openMoveModal(tool);
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-del-tool]");
+      if (delBtn) {
+        const tool = state.tools.find((t) => t.id === delBtn.dataset.delTool);
+        if (!tool) return;
+        if (confirm(`¿Eliminar "${tool.name}" de ${getShedById(tool.shedId).name}?`)) {
+          try {
+            await deleteDoc(doc(db, "tools", tool.id));
+            showToast("Elemento eliminado");
+          } catch (err) {
+            alert("No se pudo eliminar: " + err.message);
+          }
+        }
+      }
+    });
+
+    // ================= COLLABORATIVE STATUS + BITÁCORA =================
+    function openStatusModal(tool) {
+      $("statusToolId").value = tool.id;
+      $("statusToolName").textContent = `${tool.name} (${getShedById(tool.shedId).name})`;
+
+      const st = STATUS_LABELS[tool.status] || STATUS_LABELS.disponible;
+      const who = tool.inUseBy ? ` por <strong>${escapeHtml(tool.inUseBy)}</strong>` : "";
+      const when = tool.inUseSince ? ` · ${formatDateTime(tool.inUseSince)}` : "";
+      const low = tool.lowStock ? "<br/>🛒 Marcado como <strong>Queda poco</strong>" : "";
+      $("statusCurrentInfo").innerHTML = `Estado actual: <strong>${st.icon} ${st.label}</strong>${who}${when}${low}`;
+
+      $("btnToggleLowStock").textContent = tool.lowStock
+        ? "✅ Quitar aviso de \"Queda poco\" (ya se repuso)"
+        : "🛒 Marcar \"Queda poco\" (agregar a reposición)";
+
+      $("statusModalBackdrop").classList.remove("hidden");
+    }
+
+    async function writeActivityLog(action, tool) {
+      try {
+        await addDoc(collection(db, "activity_log"), {
+          action,
+          toolId: tool.id,
+          toolName: tool.name,
+          shedId: tool.shedId,
+          shedName: getShedById(tool.shedId).name,
+          userName: state.userProfileName || state.user.displayName || state.user.email,
+          userEmail: state.user.email,
+          userUid: state.user.uid,
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.warn("No se pudo escribir en bitácora:", err);
+      }
+    }
+
+    async function updateToolCollaborative(fields, logAction, toastMsg) {
+      const id = $("statusToolId").value;
+      const tool = state.tools.find((t) => t.id === id);
+      if (!tool) return;
+
+      // IMPORTANT: Only send keys permitted by Firestore Rules for approved users
+      const payload = {
+        ...fields,
+        updatedAt: serverTimestamp(),
+        updatedBy: state.user.email
+      };
+
+      try {
+        await updateDoc(doc(db, "tools", id), payload);
+        await writeActivityLog(logAction, tool);
+        $("statusModalBackdrop").classList.add("hidden");
+        showToast(toastMsg);
+      } catch (err) {
+        alert("No se pudo actualizar el estado. Verificá que actualizaste las Reglas V2 en Firestore.\n\nDetalle: " + err.message);
+      }
+    }
+
+    $("btnMarkInUse").addEventListener("click", () => {
+      const myName = state.userProfileName || state.user.displayName || state.user.email;
+      updateToolCollaborative({
+        status: "en_uso",
+        inUseBy: myName,
+        inUseByEmail: state.user.email,
+        inUseByUid: state.user.uid,
+        inUseSince: new Date().toISOString()
+      }, "retiro", `Marcada En uso por ${myName}`);
+    });
+
+    $("btnMarkAvailable").addEventListener("click", () => {
+      updateToolCollaborative({
+        status: "disponible",
+        inUseBy: "",
+        inUseByEmail: "",
+        inUseByUid: "",
+        inUseSince: ""
+      }, "devolucion", "Marcada como Disponible");
+    });
+
+    $("btnMarkBroken").addEventListener("click", () => {
+      const myName = state.userProfileName || state.user.displayName || state.user.email;
+      updateToolCollaborative({
+        status: "reparacion",
+        inUseBy: myName,
+        inUseByEmail: state.user.email,
+        inUseByUid: state.user.uid,
+        inUseSince: new Date().toISOString()
+      }, "reparacion", "Reportada En reparación / Faltante");
+    });
+
+    $("btnToggleLowStock").addEventListener("click", () => {
+      const id = $("statusToolId").value;
+      const tool = state.tools.find((t) => t.id === id);
+      if (!tool) return;
+      const nextVal = !tool.lowStock;
+      updateToolCollaborative(
+        { lowStock: nextVal },
+        nextVal ? "queda_poco" : "repuesto",
+        nextVal ? "Agregada a la lista de reposición" : "Quitada de la lista de reposición"
+      );
+    });
+
+    // ================= BITÁCORA MODAL =================
+    const LOG_ACTIONS = {
+      retiro: { icon: "✋", verb: "tomó (En uso)" },
+      devolucion: { icon: "✅", verb: "devolvió (Disponible)" },
+      reparacion: { icon: "⚠️", verb: "reportó rota / faltante" },
+      queda_poco: { icon: "🛒", verb: "marcó \"Queda poco\"" },
+      repuesto: { icon: "📦", verb: "quitó aviso de \"Queda poco\"" }
+    };
+
+    function renderActivityLog() {
+      const container = $("activityLogContainer");
+      if (!state.logs.length) {
+        container.innerHTML = `<div class="empty-state">Todavía no hay movimientos registrados.</div>`;
+        return;
+      }
+      container.innerHTML = state.logs.map((l) => {
+        const info = LOG_ACTIONS[l.action] || { icon: "🔄", verb: l.action || "actualizó" };
+        const dt = formatDateTime(l.createdAt) || "recién";
+        return `
+          <div class="row-card" style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center;">
+            <div style="font-size:0.86rem;">
+              <strong>${info.icon} ${escapeHtml(l.userName || l.userEmail)}</strong> ${info.verb}
+              <strong style="color:var(--yellow);">${escapeHtml(l.toolName)}</strong>
+              <span style="color:var(--muted);">(${escapeHtml(l.shedName || "")})</span>
+            </div>
+            <span style="font-size:0.75rem; color:var(--muted);">${dt}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    $("btnLogModal").addEventListener("click", () => {
+      renderActivityLog();
+      $("logModalBackdrop").classList.remove("hidden");
+    });
+
+    // ================= CORRECTION REPORTS (USER & ADMIN INBOX) =================
+    function openReportModal(tool) {
+      $("reportToolId").value = tool.id;
+      $("reportToolLabel").textContent = `${tool.name} (${getShedById(tool.shedId).name})`;
+      $("reportMessage").value = "";
+      $("reportModalBackdrop").classList.remove("hidden");
+      setTimeout(() => $("reportMessage").focus(), 60);
+    }
+
+    $("reportForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const toolId = $("reportToolId").value;
+      const msg = $("reportMessage").value.trim();
+      const tool = state.tools.find((t) => t.id === toolId);
+      if (!tool || !msg) return;
+
+      $("btnSubmitReport").disabled = true;
+      try {
+        await addDoc(collection(db, "correction_reports"), {
+          toolId: tool.id,
+          toolName: tool.name,
+          shedId: tool.shedId,
+          shedName: getShedById(tool.shedId).name,
+          message: msg,
+          userUid: state.user.uid,
+          userEmail: state.user.email,
+          userName: state.userProfileName || state.user.displayName || state.user.email,
+          resolved: false,
+          createdAt: serverTimestamp()
+        });
+        $("reportModalBackdrop").classList.add("hidden");
+        showToast("Aviso enviado al administrador");
+      } catch (err) {
+        alert("No se pudo enviar el aviso: " + err.message);
+      } finally {
+        $("btnSubmitReport").disabled = false;
+      }
+    });
+
+    function renderReportsInbox() {
+      const container = $("reportsInboxContainer");
+      if (!state.reports.length) {
+        container.innerHTML = `<div class="empty-state">No hay avisos de corrección pendientes.</div>`;
+        return;
+      }
+      const sorted = [...state.reports].sort((a, b) => Number(Boolean(a.resolved)) - Number(Boolean(b.resolved)));
+      container.innerHTML = sorted.map((r) => `
+        <div class="row-card" style="${r.resolved ? "opacity:0.6;" : "border-color:rgba(250,204,21,0.45);"}">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <div>
+              <strong style="color:var(--yellow);">${escapeHtml(r.toolName)}</strong>
+              <span style="font-size:0.78rem; color:var(--muted);"> · ${escapeHtml(r.shedName || "")}</span>
+            </div>
+            <span class="user-status-badge ${r.resolved ? "st-approved" : "st-pending"}">${r.resolved ? "Resuelto" : "Pendiente"}</span>
+          </div>
+          <div class="tool-notes" style="margin-bottom:8px;">${escapeHtml(r.message)}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:0.75rem; color:var(--muted);">De: ${escapeHtml(r.userName || r.userEmail)} · ${formatDateTime(r.createdAt)}</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-xs" type="button" data-rep-edit="${r.toolId}">✏️ Editar objeto</button>
+              ${!r.resolved ? `<button class="btn btn-success btn-xs" type="button" data-rep-resolve="${r.id}">✓ Resuelto</button>` : ""}
+              <button class="icon-btn del" type="button" title="Eliminar" data-rep-del="${r.id}">🗑️</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    $("btnReportsModal").addEventListener("click", () => {
+      if (!canEdit()) return;
+      renderReportsInbox();
+      $("reportsInboxBackdrop").classList.remove("hidden");
+    });
+
+    $("reportsInboxContainer").addEventListener("click", async (e) => {
+      if (!canEdit()) return;
+      const editTool = e.target.closest("[data-rep-edit]");
+      if (editTool) {
+        const t = state.tools.find((x) => x.id === editTool.dataset.repEdit);
+        if (t) {
+          $("reportsInboxBackdrop").classList.add("hidden");
+          openToolModal(t);
+        } else {
+          showToast("Ese elemento ya fue eliminado");
+        }
+        return;
+      }
+      const resBtn = e.target.closest("[data-rep-resolve]");
+      if (resBtn) {
+        await updateDoc(doc(db, "correction_reports", resBtn.dataset.repResolve), {
+          resolved: true,
+          resolvedAt: serverTimestamp()
+        });
+        showToast("Aviso marcado como resuelto");
+        return;
+      }
+      const delBtn = e.target.closest("[data-rep-del]");
+      if (delBtn) {
+        await deleteDoc(doc(db, "correction_reports", delBtn.dataset.repDel));
+        showToast("Aviso eliminado");
+      }
+    });
+
+    // ================= SHED PHOTOS (UP TO 3) & LIGHTBOX ZOOM =================
+    let activePhotosShedId = null;
+
+    function compressImageFile(file, maxSide = 1280, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("No se pudo leer la imagen."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Formato de imagen no válido."));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSide || height > maxSide) {
+              if (width >= height) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            let dataUrl = canvas.toDataURL("image/jpeg", quality);
+            // Keep strictly well under Firestore 1MB doc limit (~750KB base64 max)
+            if (dataUrl.length > 750000) {
+              dataUrl = canvas.toDataURL("image/jpeg", 0.6);
+            }
+            resolve(dataUrl);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderShedPhotosManager() {
+      if (!activePhotosShedId) return;
+      const shed = getShedById(activePhotosShedId);
+      $("shedPhotosModalTitle").textContent = `📷 Fotos · ${shed.name} (máx. 3)`;
+
+      $("shedPhotosSlotsContainer").innerHTML = [1, 2, 3].map((slot) => {
+        const docId = `${activePhotosShedId}_${slot}`;
+        const existing = state.photosById[docId];
+        return `
+          <div class="row-card" style="margin-bottom:0; display:flex; flex-direction:column; gap:8px;">
+            <strong style="font-size:0.84rem;">Foto ${slot}</strong>
+            <div style="aspect-ratio:4/3; background:#0b1220; border:1px dashed var(--border); border-radius:8px; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+              ${existing?.dataUrl
+                ? `<img src="${existing.dataUrl}" style="width:100%; height:100%; object-fit:cover; cursor:pointer;" data-open-photo="${docId}" />`
+                : `<span style="font-size:0.78rem; color:var(--muted);">Sin foto</span>`
+              }
+            </div>
+            <input class="input" style="padding:6px 8px; font-size:0.8rem;" placeholder="Título breve (ej: Estante izq.)" id="photoCap_${slot}" value="${escapeHtml(existing?.caption || "")}" />
+            <input type="file" accept="image/*" id="photoFile_${slot}" style="display:none;" data-slot-file="${slot}" />
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-xs" style="flex:1;" type="button" data-pick-slot="${slot}">${existing ? "Cambiar" : "Subir foto"}</button>
+              ${existing ? `<button class="btn btn-secondary btn-xs" type="button" data-save-cap="${slot}" title="Guardar título">💾</button>` : ""}
+              ${existing ? `<button class="btn btn-danger btn-xs" type="button" data-del-slot="${slot}" title="Eliminar foto">🗑️</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    $("btnManageShedPhotos").addEventListener("click", (e) => {
+      if (!canEdit()) return;
+      activePhotosShedId = e.currentTarget.dataset.shedId || state.selectedShedId;
+      if (!activePhotosShedId) return;
+      renderShedPhotosManager();
+      $("shedPhotosModalBackdrop").classList.remove("hidden");
+    });
+
+    $("shedPhotosSlotsContainer").addEventListener("click", async (e) => {
+      const openImg = e.target.closest("[data-open-photo]");
+      if (openImg) { openLightboxById(openImg.dataset.openPhoto); return; }
+
+      if (!canEdit() || !activePhotosShedId) return;
+
+      const pickBtn = e.target.closest("[data-pick-slot]");
+      if (pickBtn) {
+        $(`photoFile_${pickBtn.dataset.pickSlot}`).click();
+        return;
+      }
+
+      const capBtn = e.target.closest("[data-save-cap]");
+      if (capBtn) {
+        const slot = capBtn.dataset.saveCap;
+        const caption = $(`photoCap_${slot}`).value.trim();
+        await updateDoc(doc(db, "shed_photos", `${activePhotosShedId}_${slot}`), { caption, updatedAt: serverTimestamp() });
+        showToast("Título guardado");
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-del-slot]");
+      if (delBtn) {
+        const slot = delBtn.dataset.delSlot;
+        if (confirm(`¿Borrar Foto ${slot}?`)) {
+          await deleteDoc(doc(db, "shed_photos", `${activePhotosShedId}_${slot}`));
+          showToast("Foto eliminada");
+        }
+      }
+    });
+
+    $("shedPhotosSlotsContainer").addEventListener("change", async (e) => {
+      const input = e.target.closest("[data-slot-file]");
+      if (!input || !canEdit() || !activePhotosShedId) return;
+      const file = input.files?.[0];
+      if (!file) return;
+      const slot = Number(input.dataset.slotFile);
+      const caption = $(`photoCap_${slot}`)?.value.trim() || `Foto ${slot}`;
+      showToast("Comprimiendo y subiendo foto…");
+      try {
+        const dataUrl = await compressImageFile(file);
+        await setDoc(doc(db, "shed_photos", `${activePhotosShedId}_${slot}`), {
+          shedId: activePhotosShedId,
+          slot,
+          caption,
+          dataUrl,
+          updatedAt: serverTimestamp(),
+          updatedBy: state.user.email
+        });
+        showToast(`Foto ${slot} guardada`);
+      } catch (err) {
+        alert("Error al subir la foto: " + err.message);
+      }
+    });
+
+    // Open photo lightbox from shed strip or aerial button
+    $("shedPhotosContainer").addEventListener("click", (e) => {
+      const thumb = e.target.closest("[data-open-photo]");
+      if (thumb) openLightboxById(thumb.dataset.openPhoto);
+    });
+
+    $("btnViewAerial").addEventListener("click", () => {
+      openLightboxById("aerial_map", "🚁 Foto aérea del predio · AMBAU");
+    });
+
+    function setLightboxZoom(z) {
+      state.lightboxZoom = Math.min(3.5, Math.max(1, Number(z.toFixed(2))));
+      const stage = $("lightboxStage");
+      const img = $("lightboxImg");
+      $("btnZoomReset").textContent = `${Math.round(state.lightboxZoom * 100)}%`;
+      if (state.lightboxZoom > 1) {
+        stage.classList.add("zoomed");
+        img.style.width = `${state.lightboxZoom * 100}%`;
+      } else {
+        stage.classList.remove("zoomed");
+        img.style.width = "";
+      }
+    }
+
+    function openLightboxById(docId, customTitle = null) {
+      const p = state.photosById[docId];
+      if (!p?.dataUrl) return;
+      $("lightboxImg").src = p.dataUrl;
+      $("lightboxTitle").textContent = customTitle || `📷 ${getShedById(p.shedId).name}`;
+      $("lightboxCaption").textContent = p.caption || "";
+      setLightboxZoom(1);
+      $("lightboxBackdrop").classList.remove("hidden");
+    }
+
+    $("btnZoomIn").addEventListener("click", () => setLightboxZoom(state.lightboxZoom + 0.5));
+    $("btnZoomOut").addEventListener("click", () => setLightboxZoom(state.lightboxZoom - 0.5));
+    $("btnZoomReset").addEventListener("click", () => setLightboxZoom(1));
+    $("lightboxImg").addEventListener("click", () => {
+      setLightboxZoom(state.lightboxZoom > 1 ? 1 : 2);
+    });
+
+    // ================= ADMIN: ADD / EDIT / MOVE TOOL =================
+    function populateShedSelect(selectEl, selectedId) {
+      selectEl.innerHTML = state.sheds.map((s) =>
+        `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${escapeHtml(s.name)}</option>`
+      ).join("");
+    }
+
+    function openToolModal(tool = null, defaultShedId = null) {
+      if (!canEdit()) return;
+      const targetShed = tool?.shedId || defaultShedId || state.selectedShedId || state.sheds[0].id;
+      populateShedSelect($("toolShed"), targetShed);
+
+      $("toolModalTitle").textContent = tool ? "✏️ Editar elemento" : "＋ Agregar herramienta / insumo";
+      $("toolEditId").value = tool?.id || "";
+      $("toolName").value = tool?.name || "";
+      $("toolLocationTag").value = tool?.locationTag || "";
+      $("toolCategory").value = tool?.category || "herramientas";
+      $("toolQty").value = (tool?.quantity !== undefined && tool?.quantity !== null) ? tool.quantity : 1;
+      $("toolUnit").value = tool?.unit || "u.";
+      $("toolStatus").value = tool?.status || "disponible";
+      $("toolLowStock").checked = Boolean(tool?.lowStock);
+      $("toolSynonyms").value = tool?.synonyms || "";
+      $("toolNotes").value = tool?.notes || "";
+
+      $("toolModalBackdrop").classList.remove("hidden");
+      setTimeout(() => $("toolName").focus(), 60);
+    }
+
+    $("btnAddToolTop").addEventListener("click", () => openToolModal(null, state.selectedShedId || state.sheds[0].id));
+    $("btnAddInCurrentShed").addEventListener("click", (e) => {
+      openToolModal(null, e.currentTarget.dataset.shedId || state.selectedShedId || state.sheds[0].id);
+    });
+
+    $("toolForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canEdit()) return;
+
+      const id = $("toolEditId").value;
+      const prev = id ? state.tools.find((t) => t.id === id) : null;
+      const newStatus = $("toolStatus").value;
+      const parsedQty = parseFloat($("toolQty").value);
+
+      const payload = {
+        name: $("toolName").value.trim(),
+        shedId: $("toolShed").value,
+        locationTag: $("toolLocationTag").value.trim(),
+        category: $("toolCategory").value,
+        quantity: Number.isFinite(parsedQty) && parsedQty >= 0 ? parsedQty : 1,
+        unit: $("toolUnit").value || "u.",
+        status: newStatus,
+        lowStock: $("toolLowStock").checked,
+        synonyms: $("toolSynonyms").value.trim(),
+        notes: $("toolNotes").value.trim(),
+        updatedAt: serverTimestamp(),
+        updatedBy: state.user.email
+      };
+
+      if (newStatus === "disponible") {
+        payload.inUseBy = "";
+        payload.inUseByEmail = "";
+        payload.inUseByUid = "";
+        payload.inUseSince = "";
+      } else if (!prev || prev.status !== newStatus) {
+        payload.inUseBy = state.userProfileName || state.user.displayName || state.user.email;
+        payload.inUseByEmail = state.user.email;
+        payload.inUseByUid = state.user.uid;
+        payload.inUseSince = new Date().toISOString();
+      }
+
+      if (!payload.name) return;
+
+      $("btnSaveTool").disabled = true;
+      try {
+        if (id) {
+          await updateDoc(doc(db, "tools", id), payload);
+          showToast("Elemento actualizado");
+        } else {
+          await addDoc(collection(db, "tools"), { ...payload, createdAt: serverTimestamp() });
+          showToast(`Agregado en ${getShedById(payload.shedId).name}`);
+          state.selectedShedId = payload.shedId;
+          state.showAllMode = false;
+        }
+        $("toolModalBackdrop").classList.add("hidden");
+      } catch (err) {
+        alert("Error al guardar: " + err.message);
+      } finally {
+        $("btnSaveTool").disabled = false;
+      }
+    });
+
+    function openMoveModal(tool) {
+      if (!canEdit()) return;
+      $("moveToolId").value = tool.id;
+      $("moveToolName").textContent = tool.name;
+      populateShedSelect($("moveTargetShed"), tool.shedId);
+      $("moveModalBackdrop").classList.remove("hidden");
+    }
+
+    $("moveForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canEdit()) return;
+      const id = $("moveToolId").value;
+      const targetShed = $("moveTargetShed").value;
+      try {
+        await updateDoc(doc(db, "tools", id), {
+          shedId: targetShed,
+          updatedAt: serverTimestamp(),
+          updatedBy: state.user.email
+        });
+        $("moveModalBackdrop").classList.add("hidden");
+        showToast(`Movido a ${getShedById(targetShed).name}`);
+      } catch (err) {
+        alert("Error al mover: " + err.message);
+      }
+    });
+
+    // ================= ADMIN: USERS MANAGEMENT =================
+    function renderUsersModal() {
+      const container = $("usersListContainer");
+      const order = { pending: 0, approved: 1, denied: 2 };
+      const sorted = [...state.users].sort((a, b) => {
+        if (a.role === "admin") return -1;
+        if (b.role === "admin") return 1;
+        return (order[a.status] ?? 9) - (order[b.status] ?? 9);
+      });
+
+      if (!sorted.length) {
+        container.innerHTML = `<div class="empty-state">Todavía no hay otros usuarios registrados.</div>`;
+        return;
+      }
+
+      container.innerHTML = sorted.map((u) => {
+        const isSelfAdmin = (u.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        const stClass = isSelfAdmin ? "st-admin" : u.status === "approved" ? "st-approved" : u.status === "denied" ? "st-denied" : "st-pending";
+        const stLabel = isSelfAdmin ? "Admin" : u.status === "approved" ? "Aprobado" : u.status === "denied" ? "Denegado" : "Pendiente";
+
+        return `
+          <div class="row-card user-row">
+            <div class="user-info">
+              <strong>
+                ${escapeHtml(u.displayName || "Sin nombre")}
+                <span class="user-status-badge ${stClass}">${stLabel}</span>
+              </strong>
+              <span>${escapeHtml(u.email || u.uid)}</span>
+            </div>
+            ${isSelfAdmin ? `<span style="font-size:0.78rem; color:var(--muted);">Propietario</span>` : `
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${u.status !== "approved" ? `<button class="btn btn-success btn-xs" data-user-act="approve" data-uid="${u.uid}">✓ Aprobar</button>` : ""}
+                ${u.status !== "denied" ? `<button class="btn btn-danger btn-xs" data-user-act="deny" data-uid="${u.uid}">✕ Denegar</button>` : ""}
+                ${u.status !== "pending" ? `<button class="btn btn-secondary btn-xs" data-user-act="pending" data-uid="${u.uid}">⏳ Pendiente</button>` : ""}
+                <button class="icon-btn del" title="Borrar registro" data-user-act="delete" data-uid="${u.uid}">🗑️</button>
+              </div>
+            `}
+          </div>
+        `;
+      }).join("");
+    }
+
+    $("btnUsersModal").addEventListener("click", () => {
+      if (!canEdit()) return;
+      renderUsersModal();
+      $("usersModalBackdrop").classList.remove("hidden");
+    });
+
+    $("usersListContainer").addEventListener("click", async (e) => {
+      if (!canEdit()) return;
+      const btn = e.target.closest("[data-user-act]");
+      if (!btn) return;
+      const ref = doc(db, "users", btn.dataset.uid);
+      const act = btn.dataset.userAct;
+      try {
+        if (act === "approve") { await updateDoc(ref, { status: "approved", updatedAt: serverTimestamp() }); showToast("Usuario aprobado"); }
+        else if (act === "deny") { await updateDoc(ref, { status: "denied", updatedAt: serverTimestamp() }); showToast("Acceso denegado"); }
+        else if (act === "pending") { await updateDoc(ref, { status: "pending", updatedAt: serverTimestamp() }); showToast("Usuario en pendiente"); }
+        else if (act === "delete" && confirm("¿Eliminar el registro de este usuario?")) {
+          await deleteDoc(ref); showToast("Registro eliminado");
+        }
+      } catch (err) {
+        alert("Error actualizando usuario: " + err.message);
+      }
+    });
+
+    // ================= ADMIN: SHEDS CONFIG & AERIAL PHOTO =================
+    $("btnShedsModal").addEventListener("click", () => {
+      if (!canEdit()) return;
+      $("aerialFileInput").value = "";
+      $("btnDeleteAerial").classList.toggle("hidden", !state.photosById["aerial_map"]?.dataUrl);
+      $("shedsConfigFields").innerHTML = state.sheds.map((s) => `
+        <div class="row-card">
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Nombre (${s.id})</label>
+              <input class="input" data-shed-name="${s.id}" value="${escapeHtml(s.name)}" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Nota / referencia</label>
+              <input class="input" data-shed-note="${s.id}" value="${escapeHtml(s.note || "")}" />
+            </div>
+          </div>
+        </div>
+      `).join("");
+      $("shedsModalBackdrop").classList.remove("hidden");
+    });
+
+    $("btnUploadAerial").addEventListener("click", async () => {
+      if (!canEdit()) return;
+      const file = $("aerialFileInput").files?.[0];
+      if (!file) { alert("Seleccioná la foto aérea primero."); return; }
+      showToast("Comprimiendo y subiendo foto aérea…");
+      try {
+        const dataUrl = await compressImageFile(file, 1600, 0.8);
+        await setDoc(doc(db, "shed_photos", "aerial_map"), {
+          shedId: "aerial_map",
+          caption: "Vista aérea del predio · AMBAU",
+          dataUrl,
+          updatedAt: serverTimestamp(),
+          updatedBy: state.user.email
+        });
+        $("btnDeleteAerial").classList.remove("hidden");
+        showToast("Foto aérea guardada");
+      } catch (err) {
+        alert("No se pudo subir la foto aérea: " + err.message);
+      }
+    });
+
+    $("btnDeleteAerial").addEventListener("click", async () => {
+      if (!canEdit()) return;
+      if (confirm("¿Eliminar la foto aérea?")) {
+        await deleteDoc(doc(db, "shed_photos", "aerial_map"));
+        $("btnDeleteAerial").classList.add("hidden");
+        showToast("Foto aérea eliminada");
+      }
+    });
+
+    $("shedsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canEdit()) return;
+      const updated = state.sheds.map((s) => ({
+        ...s,
+        name: document.querySelector(`[data-shed-name="${s.id}"]`)?.value.trim() || s.name,
+        note: document.querySelector(`[data-shed-note="${s.id}"]`)?.value.trim() || ""
+      }));
+      try {
+        await setDoc(doc(db, "app_data", "sheds"), { list: updated, updatedAt: serverTimestamp(), updatedBy: state.user.email });
+        $("shedsModalBackdrop").classList.add("hidden");
+        showToast("Galpones actualizados");
+      } catch (err) {
+        alert("Error al guardar galpones: " + err.message);
+      }
+    });
+
+    // ================= ADMIN: MAINTENANCE MODE =================
+    $("btnMaintModal").addEventListener("click", () => {
+      if (!canEdit()) return;
+      $("maintToggleInput").checked = Boolean(state.settings.maintenanceMode);
+      $("maintTitleInput").value = state.settings.maintenanceTitle || "Refaccionando app";
+      $("maintMsgInput").value = state.settings.maintenanceMessage || "En caso de emergencia contactarse con Seba.";
+      $("maintModalBackdrop").classList.remove("hidden");
+    });
+
+    $("maintForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canEdit()) return;
+      try {
+        await setDoc(doc(db, "app_data", "settings"), {
+          maintenanceMode: $("maintToggleInput").checked,
+          maintenanceTitle: $("maintTitleInput").value.trim() || "Refaccionando app",
+          maintenanceMessage: $("maintMsgInput").value.trim() || "En caso de emergencia contactarse con Seba.",
+          updatedAt: serverTimestamp(),
+          updatedBy: state.user.email
+        }, { merge: true });
+        $("maintModalBackdrop").classList.add("hidden");
+        showToast($("maintToggleInput").checked ? "Modo mantenimiento ACTIVADO" : "Modo mantenimiento desactivado");
+      } catch (err) {
+        alert("Error guardando mantenimiento: " + err.message);
+      }
+    });
+
+    $("btnQuickDisableMaint").addEventListener("click", async () => {
+      if (!canEdit()) return;
+      await setDoc(doc(db, "app_data", "settings"), { maintenanceMode: false, updatedAt: serverTimestamp() }, { merge: true });
+      showToast("Modo mantenimiento desactivado");
+    });
+
+    // ================= ADMIN: PREVIEW AS USER =================
+    $("btnTogglePreview").addEventListener("click", () => {
+      if (!state.isRealAdmin) return;
+      state.previewAsUser = true;
+      updateRoleUI();
+      renderAll();
+    });
+
+    function exitPreview() {
+      state.previewAsUser = false;
+      updateRoleUI();
+      renderAll();
+    }
+    $("btnExitPreview").addEventListener("click", exitPreview);
+    $("btnMaintExitPreview").addEventListener("click", exitPreview);
+
+    // ================= QR GENERATOR & PRINT SHEET =================
+    function makeQrSvg(urlText) {
+      if (typeof window.qrcode !== "function") {
+        return `<div style="padding:20px; font-size:11px; color:#ef4444;">Sin conexión para cargar generador QR</div>`;
+      }
+      const qr = window.qrcode(0, "M");
+      qr.addData(urlText);
+      qr.make();
+      return qr.createSvgTag({ scalable: true, margin: 2 });
+    }
+
+    function renderQrCards() {
+      const base = ($("qrBaseUrlInput").value.trim() || getCleanBaseUrl()).replace(/\?.*$/, "");
+      $("qrPreviewGrid").innerHTML = state.sheds.map((s) => {
+        const link = `${base}?galpon=${encodeURIComponent(s.id)}`;
+        return `
+          <div class="qr-card-preview">
+            <h4>${escapeHtml(s.name)}</h4>
+            <div class="qr-svg-wrap">${makeQrSvg(link)}</div>
+            <small>${escapeHtml(link)}</small>
+          </div>
+        `;
+      }).join("");
+    }
+
+    $("btnQrModal").addEventListener("click", () => {
+      // Suggest index.html cleanly if currently testing on v2.html
+      const current = getCleanBaseUrl();
+      const suggested = current.endsWith("/v2.html") ? current.replace(/\/v2\.html$/, "/") : current;
+      $("qrBaseUrlInput").value = suggested;
+      renderQrCards();
+      $("qrModalBackdrop").classList.remove("hidden");
+    });
+
+    $("btnRegenQr").addEventListener("click", renderQrCards);
+
+    $("btnPrintQrSheet").addEventListener("click", () => {
+      const base = ($("qrBaseUrlInput").value.trim() || getCleanBaseUrl()).replace(/\?.*$/, "");
+      const cardsHtml = state.sheds.map((s) => {
+        const link = `${base}?galpon=${encodeURIComponent(s.id)}`;
+        return `
+          <div class="print-qr-card">
+            <div class="print-qr-brand">AMBAU · Mapa de Herramientas</div>
+            <div class="print-qr-title">${escapeHtml(s.name)}</div>
+            <div class="print-qr-code">${makeQrSvg(link)}</div>
+            <div class="print-qr-foot">Escaneá para ver qué hay en este galpón y registrar uso</div>
+          </div>
+        `;
+      }).join("");
+
+      $("printQrSection").innerHTML = `<div class="print-qr-grid">${cardsHtml}</div>`;
+      document.body.classList.remove("print-mode-inventory");
+      document.body.classList.add("print-mode-qr");
+      window.print();
+    });
+
+    // ================= CSV EXPORT & IMPORT (V1 + V2 COMPATIBLE) =================
+    $("btnDataModal").addEventListener("click", () => {
+      if (!canEdit()) return;
+      $("csvFileInput").value = "";
+      $("dataModalBackdrop").classList.remove("hidden");
+    });
+
+    function csvEscape(v) {
+      const s = String(v ?? "");
+      return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    $("btnExportCsv").addEventListener("click", () => {
+      const headers = [
+        "nombre", "galpon", "galpon_nombre", "ubicacion_interna", "categoria",
+        "cantidad", "unidad", "estado", "quien_la_tiene", "queda_poco", "sinonimos", "notas"
+      ];
+      const rows = state.tools.map((t) => [
+        t.name,
+        t.shedId,
+        getShedById(t.shedId).name,
+        t.locationTag || "",
+        t.category || "herramientas",
+        t.quantity ?? 1,
+        t.unit || "u.",
+        t.status || "disponible",
+        t.inUseBy || "",
+        t.lowStock ? "si" : "no",
+        t.synonyms || "",
+        t.notes || ""
+      ].map(csvEscape).join(","));
+
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `inventario_ambau_v2_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV descargado");
+    });
+
+    function parseCsvLine(line, sep) {
+      const res = [];
+      let cur = "", inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === sep && !inQuotes) {
+          res.push(cur.trim()); cur = "";
+        } else cur += ch;
+      }
+      res.push(cur.trim());
+      return res;
+    }
+
+    $("btnImportCsv").addEventListener("click", async () => {
+      if (!canEdit()) return;
+      const file = $("csvFileInput").files?.[0];
+      if (!file) { alert("Seleccioná un archivo CSV primero."); return; }
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).filter((l) => l.trim());
+      if (lines.length < 2) { alert("El archivo no tiene filas de datos."); return; }
+      const sep = lines[0].includes(";") && !lines[0].includes(",") ? ";" : ",";
+      const h = parseCsvLine(lines[0], sep).map(normalizeText);
+
+      const idxName = h.findIndex((x) => x.includes("nombre") || x === "herramienta");
+      const idxShed = h.findIndex((x) => x === "galpon" || x === "sector");
+      const idxLoc = h.findIndex((x) => x.includes("ubicacion"));
+      const idxCat = h.findIndex((x) => x.includes("categ"));
+      const idxQty = h.findIndex((x) => x.includes("cant"));
+      const idxUnit = h.findIndex((x) => x.includes("unid"));
+      const idxStatus = h.findIndex((x) => x.includes("estado"));
+      const idxLow = h.findIndex((x) => x.includes("poco") || x.includes("repon"));
+      const idxSyn = h.findIndex((x) => x.includes("sinonim") || x.includes("tag"));
+      const idxNotes = h.findIndex((x) => x.includes("nota") || x.includes("obs"));
+
+      if (idxName === -1 || idxShed === -1) {
+        alert("El CSV debe tener al menos las columnas 'nombre' y 'galpon'.");
+        return;
+      }
+
+      let added = 0;
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i], sep);
+        const name = cols[idxName];
+        const rawShed = cols[idxShed];
+        if (!name || !rawShed) continue;
+
+        const normShed = normalizeText(rawShed);
+        const matchedShed = state.sheds.find((s) => normalizeText(s.id) === normShed || normalizeText(s.name) === normShed);
+        const parsedQty = idxQty !== -1 ? parseFloat(String(cols[idxQty] || "1").replace(",", ".")) : 1;
+        const rawCat = idxCat !== -1 ? normalizeText(cols[idxCat]) : "herramientas";
+        const validCat = Object.keys(CATEGORY_MAP).includes(rawCat) ? rawCat : "herramientas";
+        const rawLow = idxLow !== -1 ? normalizeText(cols[idxLow]) : "";
+
+        await addDoc(collection(db, "tools"), {
+          name,
+          shedId: matchedShed ? matchedShed.id : "galpon_abierto",
+          locationTag: idxLoc !== -1 ? (cols[idxLoc] || "") : "",
+          category: validCat,
+          quantity: Number.isFinite(parsedQty) && parsedQty >= 0 ? parsedQty : 1,
+          unit: idxUnit !== -1 && cols[idxUnit] ? cols[idxUnit] : "u.",
+          status: idxStatus !== -1 && ["disponible", "en_uso", "reparacion"].includes(cols[idxStatus]) ? cols[idxStatus] : "disponible",
+          lowStock: ["si", "true", "1", "x"].includes(rawLow),
+          synonyms: idxSyn !== -1 ? (cols[idxSyn] || "") : "",
+          notes: idxNotes !== -1 ? (cols[idxNotes] || "") : "",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+          updatedBy: state.user.email
+        });
+        added++;
+      }
+
+      $("dataModalBackdrop").classList.add("hidden");
+      showToast(`Se importaron ${added} elemento(s)`);
+    });
+
+    // ================= EXPORT PDF A4 (FIXED COLUMNS + PROPER WORD WRAPPING) =================
+    $("btnPrintPdf").addEventListener("click", () => {
+      const today = new Date().toLocaleDateString("es-AR", {
+        day: "2-digit", month: "2-digit", year: "numeric"
+      });
+
+      const svgClone = $("ambauMap").cloneNode(true);
+      svgClone.querySelectorAll(".shed-shape").forEach((el) => {
+        el.setAttribute("fill", "#fef9c3");
+        el.setAttribute("stroke", "#1e293b");
+        el.setAttribute("stroke-width", "3");
+      });
+      svgClone.querySelectorAll("text").forEach((el) => {
+        if (!el.classList.contains("shed-count-text")) el.setAttribute("fill", "#0f172a");
+      });
+
+      const lowStockTools = state.tools.filter((t) => t.lowStock);
+      const lowStockHtml = lowStockTools.length ? `
+        <div class="print-lowstock-box">
+          <strong>🛒 Lista de reposición ("Queda poco"):</strong>
+          ${lowStockTools.map((t) => `${escapeHtml(t.name)} (${escapeHtml(formatQtyUnit(t))} · ${escapeHtml(getShedById(t.shedId).name)})`).join(" · ")}
+        </div>
+      ` : "";
+
+      const shedSections = state.sheds.map((s) => {
+        const list = state.tools.filter((t) => t.shedId === s.id);
+        const rows = list.length
+          ? list.map((t) => {
+              const st = STATUS_LABELS[t.status] || STATUS_LABELS.disponible;
+              const cat = getCategoryInfo(t.category);
+              let stText = st.label;
+              if (t.status === "en_uso" && t.inUseBy) stText += `\n(${t.inUseBy})`;
+              else if (t.status === "reparacion" && t.inUseBy) stText += `\n(avisó ${t.inUseBy})`;
+              if (t.lowStock) stText += `\n[Queda poco]`;
+
+              const nameBlock = t.locationTag
+                ? `<strong>${escapeHtml(t.name)}</strong>\n<span style="color:#475569; font-size:9.5px;">Ubic.: ${escapeHtml(t.locationTag)}</span>`
+                : `<strong>${escapeHtml(t.name)}</strong>`;
+
+              return `
+                <tr>
+                  <td class="col-name">${nameBlock}</td>
+                  <td class="col-qty">${escapeHtml(formatQtyUnit(t))}</td>
+                  <td class="col-cat">${escapeHtml(cat.label)}</td>
+                  <td class="col-status">${escapeHtml(stText)}</td>
+                  <td class="col-notes">${escapeHtml(t.notes || "-")}</td>
+                </tr>
+              `;
+            }).join("")
+          : `<tr><td colspan="5" style="color:#64748b; font-style:italic;">Sin elementos cargados.</td></tr>`;
+
+        return `
+          <div class="print-shed-block">
+            <div class="print-shed-title">${escapeHtml(s.name)} (${list.length})</div>
+            <table class="print-table">
+              <thead>
+                <tr>
+                  <th class="col-name">Elemento / Ubicación</th>
+                  <th class="col-qty">Cant.</th>
+                  <th class="col-cat">Categoría</th>
+                  <th class="col-status">Estado / Quién</th>
+                  <th class="col-notes">Notas</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      }).join("");
+
+      $("printSection").innerHTML = `
+        <div class="print-header">
+          <div>
+            <h1 style="font-size:17px; margin-bottom:2px;">Mapa de Herramientas · AMBAU</h1>
+            <div style="font-size:10.5px; color:#475569;">Esquema general e inventario actualizado por galpón</div>
+          </div>
+          <div style="font-size:10.5px; text-align:right; color:#475569;">
+            Fecha: ${today}<br/>
+            Total: ${state.tools.length} elemento(s)
+          </div>
+        </div>
+        <div class="print-map-box">${svgClone.outerHTML}</div>
+        ${lowStockHtml}
+        ${shedSections}
+      `;
+
+      document.body.classList.remove("print-mode-qr");
+      document.body.classList.add("print-mode-inventory");
+      window.print();
+    });
+
+    // ================= MODAL CLOSE HANDLERS =================
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => $(btn.dataset.closeModal).classList.add("hidden"));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach((bg) => {
+      bg.addEventListener("click", (e) => {
+        if (e.target === bg) bg.classList.add("hidden");
+      });
+    });
+  </script>
+</body>
+</html>
